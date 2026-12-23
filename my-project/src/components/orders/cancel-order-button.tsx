@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { XCircle } from "lucide-react";
+import { Check, X, XCircle } from "lucide-react";
 import { API_ROUTES } from "@/constants/routes";
 import { apiRequest, getErrorMessage } from "@/lib/api-client";
 import { Button, Modal, useToast } from "@/components/ui";
@@ -56,10 +56,20 @@ export function CancelOrderButton({ orderId }: CancelOrderButtonProps) {
         description="Bạn có chắc chắn muốn hủy đơn hàng này không? Tồn kho sẽ được hoàn lại."
         footer={
           <>
-            <Button variant="secondary" onClick={() => setOpen(false)} disabled={submitting}>
+            <Button
+              variant="secondary"
+              onClick={() => setOpen(false)}
+              disabled={submitting}
+              leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
+            >
               Không, giữ đơn
             </Button>
-            <Button variant="danger" isLoading={submitting} onClick={() => void handleCancel()}>
+            <Button
+              variant="danger"
+              isLoading={submitting}
+              onClick={() => void handleCancel()}
+              leftIcon={<Check className="h-4 w-4" aria-hidden="true" />}
+            >
               Xác nhận hủy
             </Button>
           </>

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Mail, ShieldCheck } from "lucide-react";
+import { Check, Mail, MailCheck, RotateCcw, ShieldCheck } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { verifyEmailSchema } from "@/validators/auth.schema";
@@ -122,7 +122,10 @@ export function VerifyEmailForm() {
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary-50 text-primary-700">
           <ShieldCheck className="h-6 w-6" aria-hidden="true" />
         </span>
-        <h1 className="text-lg font-semibold text-text-primary">Xác minh email</h1>
+        <h1 className="flex items-center justify-center gap-2 text-lg font-semibold text-text-primary">
+          <MailCheck className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+          Xác minh email
+        </h1>
         <p className="text-sm text-text-tertiary">
           Nhập mã xác minh 6 chữ số đã được gửi tới email của bạn. Mã có hiệu lực trong 24 giờ.
         </p>
@@ -153,7 +156,12 @@ export function VerifyEmailForm() {
           className="tracking-[0.5em]"
         />
 
-        <Button type="submit" fullWidth isLoading={submitting}>
+        <Button
+          type="submit"
+          fullWidth
+          isLoading={submitting}
+          leftIcon={<Check className="h-4 w-4" aria-hidden="true" />}
+        >
           Xác minh
         </Button>
       </form>
@@ -166,6 +174,7 @@ export function VerifyEmailForm() {
           onClick={handleResend}
           isLoading={resending}
           disabled={cooldown > 0}
+          leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
         >
           {cooldown > 0 ? `Gửi lại sau ${cooldown}s` : "Gửi lại email xác minh"}
         </Button>

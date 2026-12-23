@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { FolderTree } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { isServiceError } from "@/lib/service-error";
 import { flattenSearchParams } from "@/lib/validation";
@@ -80,7 +81,10 @@ async function CategoryContent({ params, searchParams }: CategoryDetailPageProps
           />
         )}
         <div>
-          <h1 className="text-2xl font-bold text-text-primary md:text-3xl">{category.name}</h1>
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-text-primary md:text-3xl">
+            <FolderTree className="h-6 w-6 shrink-0 text-primary-600" aria-hidden="true" />
+            {category.name}
+          </h1>
           {category.description && (
             <p className="mt-1 text-sm text-text-secondary">{category.description}</p>
           )}

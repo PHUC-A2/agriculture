@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Leaf, Mail, MapPin, Phone } from "lucide-react";
+import { Compass, Headset, Leaf, LifeBuoy, Mail, MapPin, Phone } from "lucide-react";
 import { PUBLIC_NAV } from "@/constants/navigation";
 import { ROUTES } from "@/constants/routes";
 import { getCurrentYear } from "@/lib/datetime";
@@ -42,7 +42,10 @@ export async function Footer({
         </div>
 
         <nav aria-label="Liên kết nhanh">
-          <h2 className="text-sm font-semibold text-text-primary">Khám phá</h2>
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+            <Compass className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+            Khám phá
+          </h2>
           <ul className="mt-3 space-y-2">
             {PUBLIC_NAV.map((item) => (
               <li key={item.key}>
@@ -58,7 +61,10 @@ export async function Footer({
         </nav>
 
         <nav aria-label="Hỗ trợ khách hàng">
-          <h2 className="text-sm font-semibold text-text-primary">Hỗ trợ</h2>
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+            <LifeBuoy className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+            Hỗ trợ
+          </h2>
           <ul className="mt-3 space-y-2">
             {SUPPORT_LINKS.map((item) => (
               <li key={item.key}>
@@ -74,7 +80,10 @@ export async function Footer({
         </nav>
 
         <div>
-          <h2 className="text-sm font-semibold text-text-primary">Liên hệ</h2>
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+            <Headset className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+            Liên hệ
+          </h2>
           <ul className="mt-3 space-y-3 text-sm text-text-tertiary">
             <li className="flex items-start gap-2">
               <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />

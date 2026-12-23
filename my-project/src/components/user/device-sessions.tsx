@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Monitor } from "lucide-react";
+import { Monitor, RotateCcw } from "lucide-react";
 import { API_ROUTES } from "@/constants/routes";
 import { apiRequest, getErrorMessage } from "@/lib/api-client";
 import { formatDateTime } from "@/lib/utils";
@@ -91,7 +91,11 @@ export function DeviceSessions() {
             title="Không thể tải danh sách phiên"
             description={error}
             action={
-              <Button variant="secondary" onClick={() => void load()}>
+              <Button
+                variant="secondary"
+                onClick={() => void load()}
+                leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+              >
                 Thử lại
               </Button>
             }

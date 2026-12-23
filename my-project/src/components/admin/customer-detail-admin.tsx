@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Check, Lock, RotateCcw, Unlock, UserCircle, X } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { ORDER_STATUS_LABELS } from "@/constants/statuses";
 import { apiRequest, getErrorMessage } from "@/lib/api-client";
@@ -123,7 +123,11 @@ export function CustomerDetailAdmin({ userId }: CustomerDetailAdminProps) {
           title="Không thể tải khách hàng"
           description={error ?? "Khách hàng không tồn tại."}
           action={
-            <Button variant="secondary" onClick={() => void load()}>
+            <Button
+              variant="secondary"
+              onClick={() => void load()}
+              leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+            >
               Thử lại
             </Button>
           }
@@ -149,11 +153,24 @@ export function CustomerDetailAdmin({ userId }: CustomerDetailAdminProps) {
           <div className="flex items-center gap-4">
             <Avatar src={customer.avatarUrl} name={customer.fullName} size="lg" />
             <div>
-              <h1 className="text-xl font-semibold text-text-primary">{customer.fullName}</h1>
+              <h1 className="flex items-center gap-2 text-xl font-semibold text-text-primary">
+                <UserCircle className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+                {customer.fullName}
+              </h1>
               <p className="mt-1 text-sm text-text-tertiary">{customer.email}</p>
             </div>
           </div>
-          <Button variant={isActive ? "danger" : "primary"} onClick={openStatusChange}>
+          <Button
+            variant={isActive ? "danger" : "primary"}
+            onClick={openStatusChange}
+            leftIcon={
+              isActive ? (
+                <Lock className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Unlock className="h-4 w-4" aria-hidden="true" />
+              )
+            }
+          >
             {isActive ? "Khóa tài khoản" : "Mở khóa tài khoản"}
           </Button>
         </div>
@@ -296,13 +313,19 @@ export function CustomerDetailAdmin({ userId }: CustomerDetailAdminProps) {
         }
         footer={
           <>
-            <Button variant="secondary" onClick={() => setStatusOpen(false)} disabled={submitting}>
+            <Button
+              variant="secondary"
+              onClick={() => setStatusOpen(false)}
+              disabled={submitting}
+              leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
+            >
               Hủy
             </Button>
             <Button
               variant={isActive ? "danger" : "primary"}
               isLoading={submitting}
               onClick={() => void handleStatusChange()}
+              leftIcon={<Check className="h-4 w-4" aria-hidden="true" />}
             >
               Xác nhận
             </Button>

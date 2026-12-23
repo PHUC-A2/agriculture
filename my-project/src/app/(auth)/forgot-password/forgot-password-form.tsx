@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Mail, MailCheck } from "lucide-react";
+import { Check, KeyRound, Mail, MailCheck, RotateCcw } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { forgotPasswordSchema } from "@/validators/auth.schema";
@@ -58,7 +58,10 @@ export function ForgotPasswordForm() {
           <MailCheck className="h-6 w-6" aria-hidden="true" />
         </span>
         <div className="space-y-1">
-          <h1 className="text-lg font-semibold text-text-primary">Kiểm tra hộp thư</h1>
+          <h1 className="flex items-center justify-center gap-2 text-lg font-semibold text-text-primary">
+            <MailCheck className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+            Kiểm tra hộp thư
+          </h1>
           <p className="text-sm text-text-tertiary">
             Nếu email tồn tại trong hệ thống, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu. Liên kết có hiệu lực trong 30
             phút.
@@ -77,7 +80,12 @@ export function ForgotPasswordForm() {
           </div>
         )}
 
-        <Button variant="secondary" fullWidth onClick={() => setSent(false)}>
+        <Button
+          variant="secondary"
+          fullWidth
+          onClick={() => setSent(false)}
+          leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+        >
           Gửi lại yêu cầu khác
         </Button>
         <Link href={ROUTES.auth.login} className="block text-sm font-medium text-primary-700 hover:text-primary-800">
@@ -90,7 +98,10 @@ export function ForgotPasswordForm() {
   return (
     <div className="space-y-5">
       <div className="space-y-1 text-center">
-        <h1 className="text-lg font-semibold text-text-primary">Quên mật khẩu</h1>
+        <h1 className="flex items-center justify-center gap-2 text-lg font-semibold text-text-primary">
+          <KeyRound className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+          Quên mật khẩu
+        </h1>
         <p className="text-sm text-text-tertiary">
           Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết đặt lại mật khẩu cho bạn.
         </p>
@@ -112,7 +123,12 @@ export function ForgotPasswordForm() {
           leftIcon={<Mail className="h-4 w-4" aria-hidden="true" />}
         />
 
-        <Button type="submit" fullWidth isLoading={submitting}>
+        <Button
+          type="submit"
+          fullWidth
+          isLoading={submitting}
+          leftIcon={<Check className="h-4 w-4" aria-hidden="true" />}
+        >
           Gửi liên kết đặt lại
         </Button>
       </form>

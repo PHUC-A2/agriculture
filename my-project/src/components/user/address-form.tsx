@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Save, X } from "lucide-react";
 import type { AddressDto } from "@/models/address.model";
 import { addressSchema } from "@/validators/address.schema";
 import { Button, Checkbox, Input } from "@/components/ui";
@@ -136,10 +137,20 @@ export function AddressForm({ initial, submitting, fieldErrors, onSubmit, onCanc
       />
 
       <div className="flex items-center justify-end gap-2 pt-1">
-        <Button type="button" variant="secondary" onClick={onCancel} disabled={submitting}>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={onCancel}
+          disabled={submitting}
+          leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
+        >
           Hủy
         </Button>
-        <Button type="submit" isLoading={submitting}>
+        <Button
+          type="submit"
+          isLoading={submitting}
+          leftIcon={<Save className="h-4 w-4" aria-hidden="true" />}
+        >
           {initial ? "Lưu thay đổi" : "Thêm địa chỉ"}
         </Button>
       </div>

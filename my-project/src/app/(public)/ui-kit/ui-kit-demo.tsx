@@ -3,15 +3,20 @@
 import { useState, type ReactNode } from "react";
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
   Edit,
   Info,
   MoreVertical,
   Package,
+  Palette,
   Plus,
+  RotateCcw,
   Search,
   ShoppingCart,
+  Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
 import {
   Avatar,
@@ -59,7 +64,10 @@ import {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-semibold text-text-primary">{title}</h2>
+      <h2 className="flex items-center gap-2 text-xl font-semibold text-text-primary">
+        <Sparkles className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+        {title}
+      </h2>
       <div className="space-y-4">{children}</div>
     </section>
   );
@@ -85,7 +93,10 @@ export function UiKitDemo() {
   return (
     <div className="mx-auto max-w-page px-4 py-8">
       <header className="mb-8 space-y-1">
-        <h1 className="text-2xl font-semibold text-text-primary">Bộ giao diện</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-semibold text-text-primary">
+          <Palette className="h-6 w-6 shrink-0 text-primary-600" aria-hidden="true" />
+          Bộ giao diện
+        </h1>
         <p className="text-sm text-text-tertiary">
           Thư viện thành phần dùng chung của website nông sản địa phương.
         </p>
@@ -401,7 +412,11 @@ export function UiKitDemo() {
             description="Hành động này không thể hoàn tác."
             footer={
               <>
-                <Button variant="ghost" onClick={() => setModalOpen(false)}>
+                <Button
+                  variant="ghost"
+                  onClick={() => setModalOpen(false)}
+                  leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
+                >
                   Hủy
                 </Button>
                 <Button
@@ -410,6 +425,7 @@ export function UiKitDemo() {
                     setModalOpen(false);
                     toast({ title: "Đã xóa sản phẩm", variant: "success" });
                   }}
+                  leftIcon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
                 >
                   Xóa sản phẩm
                 </Button>
@@ -425,10 +441,19 @@ export function UiKitDemo() {
             title="Bộ lọc sản phẩm"
             footer={
               <>
-                <Button variant="ghost" onClick={() => setDrawerOpen(false)}>
+                <Button
+                  variant="ghost"
+                  onClick={() => setDrawerOpen(false)}
+                  leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+                >
                   Đặt lại
                 </Button>
-                <Button onClick={() => setDrawerOpen(false)}>Áp dụng</Button>
+                <Button
+                  onClick={() => setDrawerOpen(false)}
+                  leftIcon={<Check className="h-4 w-4" aria-hidden="true" />}
+                >
+                  Áp dụng
+                </Button>
               </>
             }
           >
@@ -456,7 +481,9 @@ export function UiKitDemo() {
               </CardHeader>
               <CardContent>Nội dung chính của thẻ nội dung.</CardContent>
               <CardFooter>
-                <Button size="sm">Chi tiết</Button>
+                <Button size="sm" leftIcon={<Info className="h-4 w-4" aria-hidden="true" />}>
+                  Chi tiết
+                </Button>
               </CardFooter>
             </Card>
 

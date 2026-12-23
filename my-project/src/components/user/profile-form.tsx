@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, Trash2 } from "lucide-react";
+import { Camera, Save, Trash2 } from "lucide-react";
 import { API_ROUTES } from "@/constants/routes";
 import { apiUpload, ApiClientError, getErrorMessage } from "@/lib/api-client";
 import type { AuthUserDto } from "@/models/auth.model";
@@ -214,7 +214,11 @@ export function ProfileForm({ initial }: ProfileFormProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            <Button type="submit" isLoading={submitting}>
+            <Button
+              type="submit"
+              isLoading={submitting}
+              leftIcon={<Save className="h-4 w-4" aria-hidden="true" />}
+            >
               Lưu thay đổi
             </Button>
           </div>

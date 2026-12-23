@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Check, Package, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { PRODUCT_STATUS_LABELS } from "@/constants/statuses";
 import { apiRequest, getErrorMessage } from "@/lib/api-client";
@@ -125,7 +125,10 @@ export function ProductManager() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-text-primary">Quản lý sản phẩm</h1>
+          <h1 className="flex items-center gap-2 text-xl font-semibold text-text-primary">
+            <Package className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+            Quản lý sản phẩm
+          </h1>
           <p className="mt-1 text-sm text-text-tertiary">
             Quản lý sản phẩm, hình ảnh, giá bán và tồn kho.
           </p>
@@ -183,7 +186,11 @@ export function ProductManager() {
             title="Không thể tải sản phẩm"
             description={error}
             action={
-              <Button variant="secondary" onClick={() => void load()}>
+              <Button
+                variant="secondary"
+                onClick={() => void load()}
+                leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+              >
                 Thử lại
               </Button>
             }
@@ -291,10 +298,20 @@ export function ProductManager() {
         description="Bạn có chắc chắn muốn xóa sản phẩm này? Sản phẩm đã phát sinh giao dịch sẽ chỉ được chuyển sang ngừng kinh doanh."
         footer={
           <>
-            <Button variant="secondary" onClick={() => setDeleteTarget(null)} disabled={deleting}>
+            <Button
+              variant="secondary"
+              onClick={() => setDeleteTarget(null)}
+              disabled={deleting}
+              leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
+            >
               Hủy
             </Button>
-            <Button variant="danger" isLoading={deleting} onClick={() => void handleDelete()}>
+            <Button
+              variant="danger"
+              isLoading={deleting}
+              onClick={() => void handleDelete()}
+              leftIcon={<Check className="h-4 w-4" aria-hidden="true" />}
+            >
               Xác nhận
             </Button>
           </>

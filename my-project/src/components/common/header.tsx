@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronDown,
+  LayoutDashboard,
   Leaf,
   LogIn,
   LogOut,
@@ -147,6 +148,16 @@ export function Header({ siteName = "Nông sản địa phương", siteLogo = nu
                 </span>
               }
               items={[
+                ...(user.role === "ADMIN"
+                  ? [
+                      {
+                        key: "admin",
+                        label: "Trang quản trị",
+                        icon: <LayoutDashboard className="h-4 w-4" aria-hidden="true" />,
+                        onSelect: () => router.push(ROUTES.admin.dashboard),
+                      },
+                    ]
+                  : []),
                 {
                   key: "account",
                   label: "Tài khoản của tôi",
@@ -220,33 +231,47 @@ export function Header({ siteName = "Nông sản địa phương", siteLogo = nu
               <Link
                 href={ROUTES.auth.login}
                 onClick={() => setMobileOpen(false)}
-                className="inline-flex h-10 items-center justify-center rounded-md border border-border-strong text-sm font-medium text-text-secondary transition-colors duration-150 hover:bg-surface-secondary"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border-strong text-sm font-medium text-text-secondary transition-colors duration-150 hover:bg-surface-secondary"
               >
+                <LogIn className="h-4 w-4" aria-hidden="true" />
                 Đăng nhập
               </Link>
               <Link
                 href={ROUTES.auth.register}
                 onClick={() => setMobileOpen(false)}
-                className="inline-flex h-10 items-center justify-center rounded-md bg-primary-600 text-sm font-medium text-white transition-colors duration-150 hover:bg-primary-700"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary-600 text-sm font-medium text-white transition-colors duration-150 hover:bg-primary-700"
               >
+                <UserPlus className="h-4 w-4" aria-hidden="true" />
                 Đăng ký
               </Link>
             </div>
           )}
           {user && (
             <div className="flex flex-col gap-2 border-t border-border pt-4">
+              {user.role === "ADMIN" && (
+                <Link
+                  href={ROUTES.admin.dashboard}
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary-600 text-sm font-medium text-white transition-colors duration-150 hover:bg-primary-700"
+                >
+                  <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                  Trang quản trị
+                </Link>
+              )}
               <Link
                 href={ROUTES.user.account}
                 onClick={() => setMobileOpen(false)}
-                className="inline-flex h-10 items-center justify-center rounded-md border border-border-strong text-sm font-medium text-text-secondary transition-colors duration-150 hover:bg-surface-secondary"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border-strong text-sm font-medium text-text-secondary transition-colors duration-150 hover:bg-surface-secondary"
               >
+                <UserCircle className="h-4 w-4" aria-hidden="true" />
                 Tài khoản của tôi
               </Link>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex h-10 items-center justify-center rounded-md text-sm font-medium text-error transition-colors duration-150 hover:bg-error/10"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-md text-sm font-medium text-error transition-colors duration-150 hover:bg-error/10"
               >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
                 Đăng xuất
               </button>
             </div>

@@ -13,10 +13,17 @@ import { USER_ROLES } from "@/constants/roles";
  * (chạy `npm run bootstrap:admin` trước rồi chạy lại seed).
  */
 
-const IMAGE_ENDPOINT = "https://coresg-normal.trae.ai/api/ide/v1/text_to_image";
+/** Thư mục ảnh mẫu lưu cục bộ trong `public/images` (CSDL chỉ lưu đường dẫn). */
+const IMAGE_ROOT = "/images";
 
-function image(prompt: string, size: "landscape_4_3" | "square" = "landscape_4_3"): string {
-  return `${IMAGE_ENDPOINT}?prompt=${encodeURIComponent(prompt)}&image_size=${size}`;
+/** Đường dẫn ảnh danh mục theo slug. */
+function categoryImage(slug: string): string {
+  return `${IMAGE_ROOT}/categories/${slug}.jpg`;
+}
+
+/** Đường dẫn ảnh sản phẩm theo slug. */
+function productImage(slug: string): string {
+  return `${IMAGE_ROOT}/products/${slug}.jpg`;
 }
 
 type CategorySeed = {
@@ -46,37 +53,37 @@ const categories: CategorySeed[] = [
     name: "Rau củ tươi",
     slug: "rau-cu-tuoi",
     description: "Rau củ được thu hoạch trong ngày từ các vùng trồng sạch, đảm bảo độ tươi ngon.",
-    imageUrl: image("fresh green vegetables from local farm, natural light, top view"),
+    imageUrl: categoryImage("rau-cu-tuoi"),
   },
   {
     name: "Trái cây theo mùa",
     slug: "trai-cay-theo-mua",
     description: "Trái cây chín tự nhiên theo mùa, ngọt lành và an toàn cho sức khỏe.",
-    imageUrl: image("seasonal fresh fruits basket, colorful, natural light"),
+    imageUrl: categoryImage("trai-cay-theo-mua"),
   },
   {
     name: "Gạo & ngũ cốc",
     slug: "gao-ngu-coc",
     description: "Gạo và ngũ cốc đặc sản vùng miền, hạt chắc, thơm dẻo.",
-    imageUrl: image("rice grains and cereals in wooden bowls, warm light"),
+    imageUrl: categoryImage("gao-ngu-coc"),
   },
   {
     name: "Mật ong & đặc sản",
     slug: "mat-ong-dac-san",
     description: "Mật ong nguyên chất và đặc sản địa phương được chế biến thủ công.",
-    imageUrl: image("natural honey jar with honeycomb, golden, warm light"),
+    imageUrl: categoryImage("mat-ong-dac-san"),
   },
   {
     name: "Cà phê & trà",
     slug: "ca-phe-tra",
     description: "Cà phê rang xay và trà thơm từ vùng nguyên liệu nổi tiếng.",
-    imageUrl: image("coffee beans and tea leaves on rustic table, warm tone"),
+    imageUrl: categoryImage("ca-phe-tra"),
   },
   {
     name: "Gia vị & thảo mộc",
     slug: "gia-vi-thao-moc",
     description: "Gia vị và thảo mộc tự nhiên giúp món ăn thêm đậm đà.",
-    imageUrl: image("assorted spices and herbs in bowls, top view"),
+    imageUrl: categoryImage("gia-vi-thao-moc"),
   },
 ];
 
@@ -94,10 +101,7 @@ const products: ProductSeed[] = [
     origin: "Đà Lạt, Lâm Đồng",
     specifications: "Trọng lượng: 500g/bó; Bảo quản ngăn mát 3–5 ngày",
     isFeatured: true,
-    images: [
-      image("fresh organic bok choy, green leaves, clean background"),
-      image("bunch of fresh green leafy vegetables on wooden table"),
-    ],
+    images: [productImage("cai-ngot-huu-co")],
   },
   {
     name: "Cà rốt Đà Lạt",
@@ -112,7 +116,7 @@ const products: ProductSeed[] = [
     origin: "Đà Lạt, Lâm Đồng",
     specifications: "Kích thước: 15–20cm; Bảo quản nơi khô mát",
     isFeatured: false,
-    images: [image("bunch of fresh orange carrots with green tops, top view")],
+    images: [productImage("ca-rot-da-lat")],
   },
   {
     name: "Xoài cát Hoà Lộc",
@@ -127,10 +131,7 @@ const products: ProductSeed[] = [
     origin: "Tiền Giang",
     specifications: "Khối lượng: 0.8–1.2kg/quả; Độ chín: 80–90%",
     isFeatured: true,
-    images: [
-      image("ripe yellow mangoes on wooden table, tropical fruit"),
-      image("sliced mango showing juicy yellow flesh"),
-    ],
+    images: [productImage("xoai-cat-hoa-loc")],
   },
   {
     name: "Bưởi da xanh",
@@ -145,7 +146,7 @@ const products: ProductSeed[] = [
     origin: "Bến Tre",
     specifications: "Khối lượng: 1.0–1.4kg/quả",
     isFeatured: false,
-    images: [image("fresh green pomelo fruit cut in half on table")],
+    images: [productImage("buoi-da-xanh")],
   },
   {
     name: "Gạo ST25",
@@ -160,10 +161,7 @@ const products: ProductSeed[] = [
     origin: "Sóc Trăng",
     specifications: "Khối lượng: 5kg; Hạn dùng: 12 tháng",
     isFeatured: true,
-    images: [
-      image("white rice grains in burlap sack, close up"),
-      image("bowl of cooked white rice, steam, warm light"),
-    ],
+    images: [productImage("gao-st25")],
   },
   {
     name: "Nếp cái hoa vàng",
@@ -178,7 +176,7 @@ const products: ProductSeed[] = [
     origin: "Hải Dương",
     specifications: "Khối lượng: 1kg; Bảo quản nơi khô ráo",
     isFeatured: false,
-    images: [image("glutinous rice grains in a bowl, top view")],
+    images: [productImage("nep-cai-hoa-vang")],
   },
   {
     name: "Mật ong rừng nguyên chất",
@@ -193,10 +191,7 @@ const products: ProductSeed[] = [
     origin: "Tây Nguyên",
     specifications: "Dung tích: 500ml; Bảo quản nơi thoáng mát, tránh ánh nắng",
     isFeatured: true,
-    images: [
-      image("golden honey in glass jar with honey dipper, warm light"),
-      image("natural honeycomb close up texture"),
-    ],
+    images: [productImage("mat-ong-rung-nguyen-chat")],
   },
   {
     name: "Hạt điều rang muối",
@@ -211,7 +206,7 @@ const products: ProductSeed[] = [
     origin: "Bình Phước",
     specifications: "Khối lượng: 500g; Hạn dùng: 6 tháng",
     isFeatured: false,
-    images: [image("roasted cashew nuts in a bowl, top view")],
+    images: [productImage("hat-dieu-rang-muoi")],
   },
   {
     name: "Cà phê Robusta rang xay",
@@ -226,10 +221,7 @@ const products: ProductSeed[] = [
     origin: "Buôn Ma Thuột, Đắk Lắk",
     specifications: "Khối lượng: 500g; Rang mộc 100%",
     isFeatured: true,
-    images: [
-      image("roasted coffee beans spilling from bag, warm brown"),
-      image("cup of black coffee with steam on wooden table"),
-    ],
+    images: [productImage("ca-phe-robusta-rang-xay")],
   },
   {
     name: "Trà xanh Thái Nguyên",
@@ -244,7 +236,7 @@ const products: ProductSeed[] = [
     origin: "Thái Nguyên",
     specifications: "Khối lượng: 200g; Loại: trà búp 1 tôm 2 lá",
     isFeatured: false,
-    images: [image("green tea leaves and a cup of green tea, natural light")],
+    images: [productImage("tra-xanh-thai-nguyen")],
   },
   {
     name: "Tiêu đen Phú Quốc",
@@ -259,7 +251,7 @@ const products: ProductSeed[] = [
     origin: "Phú Quốc, Kiên Giang",
     specifications: "Khối lượng: 250g; Độ ẩm < 13%",
     isFeatured: false,
-    images: [image("black peppercorns in a wooden spoon, top view")],
+    images: [productImage("tieu-den-phu-quoc")],
   },
   {
     name: "Nghệ vàng nguyên chất",
@@ -274,20 +266,21 @@ const products: ProductSeed[] = [
     origin: "Hưng Yên",
     specifications: "Khối lượng: 200g; Nguyên chất 100%",
     isFeatured: false,
-    images: [image("turmeric powder and fresh turmeric roots, yellow tone")],
+    images: [productImage("nghe-vang-nguyen-chat")],
   },
 ];
 
 const websiteSettings: Array<{ key: string; value: string }> = [
   { key: "site_name", value: "Nông sản địa phương" },
-  { key: "site_logo", value: image("green leaf logo for local agriculture shop, minimalist", "square") },
+  // Logo mặc định để trống ⇒ Header/Footer dùng chung biểu tượng thương hiệu (icon Leaf).
+  { key: "site_logo", value: "" },
   {
     key: "site_description",
     value: "Nông sản địa phương tươi ngon, rõ nguồn gốc — kết nối nông trại đến bàn ăn.",
   },
   {
     key: "home_banner",
-    value: image("wide banner of fresh local farm produce at sunrise, vibrant green fields", "landscape_4_3"),
+    value: `${IMAGE_ROOT}/site/home-banner.jpg`,
   },
   {
     key: "about_content",

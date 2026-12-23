@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingCart } from "lucide-react";
+import { CreditCard, RotateCcw, ShoppingBag, ShoppingCart } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { formatCurrency } from "@/lib/utils";
 import { Drawer, Button, EmptyState, Skeleton } from "@/components/ui";
@@ -44,9 +44,11 @@ export function CartDrawerMount() {
             </div>
             <div className="flex items-center gap-3">
               <Link href={ROUTES.public.cart} onClick={closeDrawer} className={SECONDARY_LINK}>
+                <ShoppingCart className="h-4 w-4" aria-hidden="true" />
                 Xem giỏ hàng
               </Link>
               <Link href={checkoutHref} onClick={closeDrawer} className={PRIMARY_LINK}>
+                <CreditCard className="h-4 w-4" aria-hidden="true" />
                 Thanh toán
               </Link>
             </div>
@@ -72,7 +74,11 @@ export function CartDrawerMount() {
           title="Không thể tải giỏ hàng"
           description={error}
           action={
-            <Button variant="secondary" onClick={() => void refresh()}>
+            <Button
+              variant="secondary"
+              onClick={() => void refresh()}
+              leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+            >
               Thử lại
             </Button>
           }
@@ -84,6 +90,7 @@ export function CartDrawerMount() {
           description="Khám phá nông sản địa phương và thêm vào giỏ để tiếp tục."
           action={
             <Link href={ROUTES.public.products} onClick={closeDrawer} className={PRIMARY_LINK}>
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               Xem sản phẩm
             </Link>
           }

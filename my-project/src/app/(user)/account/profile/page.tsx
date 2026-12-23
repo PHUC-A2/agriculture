@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { UserCircle } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { getCurrentUser } from "@/lib/auth";
 import { getProfile } from "@/services/auth.service";
@@ -31,7 +32,10 @@ async function ProfileContent() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-text-primary">Hồ sơ cá nhân</h1>
+        <h1 className="flex items-center gap-2 text-xl font-semibold text-text-primary">
+          <UserCircle className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+          Hồ sơ cá nhân
+        </h1>
         <p className="mt-1 text-sm text-text-tertiary">
           Quản lý thông tin cá nhân dùng để liên hệ và giao hàng.
         </p>

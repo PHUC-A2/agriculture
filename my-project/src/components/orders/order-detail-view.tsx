@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, MapPin, Truck } from "lucide-react";
+import { ArrowLeft, ClipboardList, MapPin, Truck } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from "@/constants/statuses";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
@@ -29,7 +29,10 @@ export function OrderDetailView({ order }: OrderDetailViewProps) {
 
         <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-xl font-semibold text-text-primary">Đơn hàng {order.orderCode}</h1>
+            <h1 className="flex items-center gap-2 text-xl font-semibold text-text-primary">
+              <ClipboardList className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+              Đơn hàng {order.orderCode}
+            </h1>
             <p className="mt-1 text-sm text-text-tertiary">
               Đặt ngày {formatDateTime(order.createdAt)}
             </p>

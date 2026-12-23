@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Check, FolderTree, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { API_ROUTES } from "@/constants/routes";
 import { ApiClientError, apiRequest, apiUpload, getErrorMessage } from "@/lib/api-client";
 import type { AdminCategoryDto } from "@/models/admin.model";
@@ -145,7 +145,10 @@ export function CategoryManager() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-text-primary">Quản lý danh mục</h1>
+          <h1 className="flex items-center gap-2 text-xl font-semibold text-text-primary">
+            <FolderTree className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+            Quản lý danh mục
+          </h1>
           <p className="mt-1 text-sm text-text-tertiary">
             Quản lý danh mục nông sản, ảnh đại diện và trạng thái hiển thị.
           </p>
@@ -183,7 +186,11 @@ export function CategoryManager() {
             title="Không thể tải danh mục"
             description={error}
             action={
-              <Button variant="secondary" onClick={() => void load()}>
+              <Button
+                variant="secondary"
+                onClick={() => void load()}
+                leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+              >
                 Thử lại
               </Button>
             }
@@ -289,10 +296,20 @@ export function CategoryManager() {
         }
         footer={
           <>
-            <Button variant="secondary" onClick={() => setDeleteTarget(null)} disabled={deleting}>
+            <Button
+              variant="secondary"
+              onClick={() => setDeleteTarget(null)}
+              disabled={deleting}
+              leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
+            >
               Hủy
             </Button>
-            <Button variant="danger" isLoading={deleting} onClick={() => void handleDelete()}>
+            <Button
+              variant="danger"
+              isLoading={deleting}
+              onClick={() => void handleDelete()}
+              leftIcon={<Check className="h-4 w-4" aria-hidden="true" />}
+            >
               Xác nhận
             </Button>
           </>

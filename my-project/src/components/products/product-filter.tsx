@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { RotateCcw, SlidersHorizontal } from "lucide-react";
+import { Check, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import type { CategoryDto } from "@/models/catalog.model";
 import { Button, Checkbox, Drawer, Input, Select } from "@/components/ui";
@@ -187,7 +187,12 @@ export function ProductFilters({ categories, values }: ProductFiltersProps) {
       />
 
       <div className="flex gap-2">
-        <Button type="button" fullWidth onClick={handleApply}>
+        <Button
+          type="button"
+          fullWidth
+          onClick={handleApply}
+          leftIcon={<Check className="h-4 w-4" aria-hidden="true" />}
+        >
           Áp dụng
         </Button>
         <Button
@@ -206,7 +211,10 @@ export function ProductFilters({ categories, values }: ProductFiltersProps) {
     <>
       <aside className="hidden w-[260px] shrink-0 lg:block">
         <div className="sticky top-[86px] rounded-lg border border-border bg-surface p-4 shadow-card">
-          <h2 className="mb-3 text-sm font-semibold text-text-primary">Bộ lọc</h2>
+          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-primary">
+            <SlidersHorizontal className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+            Bộ lọc
+          </h2>
           {controls}
         </div>
       </aside>

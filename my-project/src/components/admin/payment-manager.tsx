@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { CreditCard, RotateCcw } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from "@/constants/statuses";
 import { apiRequest, getErrorMessage } from "@/lib/api-client";
@@ -78,7 +79,10 @@ export function PaymentManager() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-text-primary">Quản lý thanh toán</h1>
+        <h1 className="flex items-center gap-2 text-xl font-semibold text-text-primary">
+          <CreditCard className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+          Quản lý thanh toán
+        </h1>
         <p className="mt-1 text-sm text-text-tertiary">
           Theo dõi giao dịch thanh toán và đối chiếu chuyển khoản.
         </p>
@@ -129,7 +133,11 @@ export function PaymentManager() {
             title="Không thể tải thanh toán"
             description={error}
             action={
-              <Button variant="secondary" onClick={() => void load()}>
+              <Button
+                variant="secondary"
+                onClick={() => void load()}
+                leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+              >
                 Thử lại
               </Button>
             }

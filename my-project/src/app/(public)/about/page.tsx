@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { getWebsiteSettings } from "@/services/catalog.service";
 import { EmptyState, Skeleton, SkeletonText } from "@/components/ui";
@@ -26,7 +26,10 @@ async function AboutContent() {
   return (
     <div className="mx-auto w-full max-w-page px-4 py-12">
       <div className="mx-auto max-w-3xl">
-        <h1 className="text-3xl font-bold text-text-primary">Giới thiệu</h1>
+        <h1 className="flex items-center gap-2 text-3xl font-bold text-text-primary">
+          <Sparkles className="h-6 w-6 shrink-0 text-primary-600" aria-hidden="true" />
+          Giới thiệu
+        </h1>
         <p className="mt-2 text-sm text-text-tertiary">{settings.siteName}</p>
 
         {settings.aboutContent ? (

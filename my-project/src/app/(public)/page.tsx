@@ -1,7 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Leaf, Mail, MapPin, Phone, ShieldCheck, Sprout, Truck } from "lucide-react";
+import { ArrowRight, Leaf, Mail, MapPin, Phone, ShieldCheck, Sparkles, Sprout, Truck } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import type { CategoryDto } from "@/models/catalog.model";
 import { getHomeData } from "@/services/catalog.service";
@@ -40,7 +40,8 @@ async function HomeContent() {
             <Badge variant="primary" icon={<Sprout className="h-3.5 w-3.5" aria-hidden="true" />}>
               Nông sản Việt
             </Badge>
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-text-primary md:text-4xl">
+            <h1 className="mt-4 flex items-center justify-center gap-2 text-3xl font-bold tracking-tight text-text-primary md:text-4xl">
+              <Sprout className="h-6 w-6 shrink-0 text-primary-600" aria-hidden="true" />
               {settings.siteName}
             </h1>
             <p className="mt-3 max-w-2xl text-base text-text-secondary">
@@ -52,6 +53,7 @@ async function HomeContent() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link href={ROUTES.public.about} className={OUTLINE_LINK}>
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
                 Câu chuyện của chúng tôi
               </Link>
             </div>
@@ -123,7 +125,8 @@ async function HomeContent() {
       <section className="border-b border-border bg-surface-secondary/60">
         <div className="mx-auto grid w-full max-w-page gap-8 px-4 py-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
           <div>
-            <h2 className="text-xl font-semibold text-text-primary md:text-2xl">
+            <h2 className="flex items-center gap-2 text-xl font-semibold text-text-primary md:text-2xl">
+              <Leaf className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
               Câu chuyện nông sản địa phương
             </h2>
             {settings.aboutContent ? (
@@ -171,7 +174,10 @@ async function HomeContent() {
 
       <section>
         <div className="mx-auto w-full max-w-page px-4 py-12">
-          <h2 className="text-xl font-semibold text-text-primary md:text-2xl">Liên hệ với chúng tôi</h2>
+          <h2 className="flex items-center gap-2 text-xl font-semibold text-text-primary md:text-2xl">
+            <Phone className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+            Liên hệ với chúng tôi
+          </h2>
           {hasContact ? (
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               {settings.contactPhone && (
@@ -226,7 +232,10 @@ function SectionHeading({
   return (
     <div className="flex flex-wrap items-end justify-between gap-2">
       <div>
-        <h2 className="text-xl font-semibold text-text-primary md:text-2xl">{title}</h2>
+        <h2 className="flex items-center gap-2 text-xl font-semibold text-text-primary md:text-2xl">
+          <Sparkles className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+          {title}
+        </h2>
         {description && <p className="mt-1 text-sm text-text-tertiary">{description}</p>}
       </div>
       {href && (

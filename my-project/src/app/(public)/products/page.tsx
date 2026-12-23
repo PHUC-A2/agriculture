@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SearchX } from "lucide-react";
+import { RotateCcw, SearchX, ShoppingBag } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { flattenSearchParams } from "@/lib/validation";
 import { listPublicCategories, listPublicProducts } from "@/services/catalog.service";
@@ -52,6 +52,7 @@ async function ProductsContent({ searchParams }: ProductsPageProps) {
             description="Tham số tìm kiếm không đúng định dạng. Vui lòng xóa bộ lọc và thử lại."
             action={
               <Link href={ROUTES.public.products} className={RESET_LINK}>
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 Xóa bộ lọc
               </Link>
             }
@@ -91,7 +92,10 @@ async function ProductsContent({ searchParams }: ProductsPageProps) {
       <Breadcrumb items={[{ label: "Trang chủ", href: ROUTES.public.home }, { label: "Sản phẩm" }]} />
 
       <div className="mt-4">
-        <h1 className="text-2xl font-bold text-text-primary">Sản phẩm</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-bold text-text-primary">
+          <ShoppingBag className="h-6 w-6 shrink-0 text-primary-600" aria-hidden="true" />
+          Sản phẩm
+        </h1>
         <p className="mt-1 text-sm text-text-tertiary">
           {pagination.totalItems > 0
             ? `${pagination.totalItems} sản phẩm phù hợp`
@@ -110,6 +114,7 @@ async function ProductsContent({ searchParams }: ProductsPageProps) {
             emptyAction={
               hasFilters ? (
                 <Link href={ROUTES.public.products} className={RESET_LINK}>
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   Xóa bộ lọc
                 </Link>
               ) : undefined

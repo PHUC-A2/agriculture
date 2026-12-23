@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ClipboardList, RotateCcw } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS } from "@/constants/statuses";
 import { apiRequest, getErrorMessage } from "@/lib/api-client";
@@ -80,7 +81,10 @@ export function OrderManager() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-text-primary">Quản lý đơn hàng</h1>
+        <h1 className="flex items-center gap-2 text-xl font-semibold text-text-primary">
+          <ClipboardList className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+          Quản lý đơn hàng
+        </h1>
         <p className="mt-1 text-sm text-text-tertiary">
           Theo dõi đơn hàng, xử lý trạng thái và xác nhận thanh toán.
         </p>
@@ -131,7 +135,11 @@ export function OrderManager() {
             title="Không thể tải đơn hàng"
             description={error}
             action={
-              <Button variant="secondary" onClick={() => void load()}>
+              <Button
+                variant="secondary"
+                onClick={() => void load()}
+                leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+              >
                 Thử lại
               </Button>
             }
@@ -195,6 +203,7 @@ export function OrderManager() {
                         variant="ghost"
                         size="sm"
                         onClick={() => router.push(ROUTES.admin.orderDetail(order.id))}
+                        leftIcon={<ClipboardList className="h-4 w-4" aria-hidden="true" />}
                       >
                         Xem chi tiết
                       </Button>

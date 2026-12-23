@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PackageSearch } from "lucide-react";
+import { ClipboardList, PackageSearch, ShoppingBag } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { getCurrentUser } from "@/lib/auth";
 import { flattenSearchParams } from "@/lib/validation";
@@ -49,7 +49,10 @@ async function OrdersContent({ searchParams }: OrdersPageProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-text-primary">Đơn hàng của tôi</h1>
+        <h1 className="flex items-center gap-2 text-xl font-semibold text-text-primary">
+          <ClipboardList className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+          Đơn hàng của tôi
+        </h1>
         <p className="mt-1 text-sm text-text-tertiary">
           Theo dõi trạng thái và lịch sử mua hàng của bạn.
         </p>
@@ -69,6 +72,7 @@ async function OrdersContent({ searchParams }: OrdersPageProps) {
             }
             action={
               <Link href={ROUTES.public.products} className={PRIMARY_LINK}>
+                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
                 Xem sản phẩm
               </Link>
             }

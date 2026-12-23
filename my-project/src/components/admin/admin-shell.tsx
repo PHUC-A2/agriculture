@@ -10,6 +10,7 @@ import {
   Menu,
   PanelLeftClose,
   Settings,
+  Store,
   UserCircle,
 } from "lucide-react";
 import { ADMIN_NAV } from "@/constants/navigation";
@@ -162,6 +163,12 @@ export function AdminShell({ children }: AdminShellProps) {
                 </span>
               }
               items={[
+                {
+                  key: "storefront",
+                  label: "Về trang khách",
+                  icon: <Store className="h-4 w-4" aria-hidden="true" />,
+                  onSelect: () => router.push(ROUTES.public.home),
+                },
                 {
                   key: "settings",
                   label: "Cài đặt hệ thống",

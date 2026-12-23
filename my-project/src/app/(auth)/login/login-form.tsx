@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Lock, Mail } from "lucide-react";
+import { Lock, LogIn, Mail } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { clearGuestCart, readGuestCart } from "@/lib/guest-cart";
@@ -98,7 +98,10 @@ export function LoginForm() {
   return (
     <div className="space-y-5">
       <div className="space-y-1 text-center">
-        <h1 className="text-lg font-semibold text-text-primary">Đăng nhập</h1>
+        <h1 className="flex items-center justify-center gap-2 text-lg font-semibold text-text-primary">
+          <LogIn className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+          Đăng nhập
+        </h1>
         <p className="text-sm text-text-tertiary">Đăng nhập để tiếp tục mua sắm nông sản địa phương.</p>
       </div>
 
@@ -139,7 +142,12 @@ export function LoginForm() {
           </Link>
         </div>
 
-        <Button type="submit" fullWidth isLoading={submitting}>
+        <Button
+          type="submit"
+          fullWidth
+          isLoading={submitting}
+          leftIcon={<LogIn className="h-4 w-4" aria-hidden="true" />}
+        >
           Đăng nhập
         </Button>
       </form>

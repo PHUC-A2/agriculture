@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { CheckCircle2, MapPin, ShoppingBag } from "lucide-react";
+import { CheckCircle2, ClipboardList, CreditCard, MapPin, RotateCcw, ShoppingBag } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { PAYMENT_METHOD_LABELS, type PaymentMethodCode } from "@/constants/statuses";
 import { ApiClientError, apiRequest, getErrorMessage } from "@/lib/api-client";
@@ -167,7 +167,11 @@ export function CheckoutView() {
           title="Không thể tải giỏ hàng"
           description={cartError}
           action={
-            <Button variant="secondary" onClick={() => void refresh()}>
+            <Button
+              variant="secondary"
+              onClick={() => void refresh()}
+              leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+            >
               Thử lại
             </Button>
           }
@@ -185,6 +189,7 @@ export function CheckoutView() {
           description="Bạn cần có sản phẩm trong giỏ hàng trước khi tiến hành đặt hàng."
           action={
             <Link href={ROUTES.public.products} className={PRIMARY_LINK}>
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               Xem sản phẩm
             </Link>
           }
@@ -204,7 +209,12 @@ export function CheckoutView() {
             {addressesError ? (
               <div className="flex items-center justify-between gap-3 rounded-md bg-warning/10 px-3 py-2 text-sm text-warning">
                 <span>{addressesError}</span>
-                <Button variant="ghost" size="sm" onClick={() => void loadAddresses()}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => void loadAddresses()}
+                  leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+                >
                   Thử lại
                 </Button>
               </div>
@@ -382,7 +392,13 @@ export function CheckoutView() {
             </div>
           </div>
 
-          <Button type="submit" fullWidth size="lg" isLoading={submitting}>
+          <Button
+            type="submit"
+            fullWidth
+            size="lg"
+            isLoading={submitting}
+            leftIcon={<CreditCard className="h-4 w-4" aria-hidden="true" />}
+          >
             Đặt hàng
           </Button>
           <p className="text-xs text-text-tertiary">
@@ -406,12 +422,14 @@ function CheckoutSuccess({ order }: { order: OrderDetailDto }) {
         />
         <div className="flex flex-col justify-center gap-3 border-t border-border px-6 py-4 sm:flex-row">
           <Link href={ROUTES.user.orderDetail(order.id)} className={PRIMARY_LINK + " sm:w-auto"}>
+            <ClipboardList className="h-4 w-4" aria-hidden="true" />
             Xem chi tiết đơn hàng
           </Link>
           <Link
             href={ROUTES.public.products}
-            className="inline-flex h-11 items-center justify-center rounded-md border border-border-strong px-5 text-base font-medium text-text-primary transition-colors duration-150 hover:border-primary-400 hover:bg-primary-50 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-border-strong px-5 text-base font-medium text-text-primary transition-colors duration-150 hover:border-primary-400 hover:bg-primary-50 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           >
+            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
             Tiếp tục mua sắm
           </Link>
         </div>

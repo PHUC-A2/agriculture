@@ -26,7 +26,10 @@ async function ContactContent() {
   return (
     <div className="mx-auto w-full max-w-page px-4 py-12">
       <div className="mx-auto max-w-3xl">
-        <h1 className="text-3xl font-bold text-text-primary">Liên hệ</h1>
+        <h1 className="flex items-center gap-2 text-3xl font-bold text-text-primary">
+          <Phone className="h-6 w-6 shrink-0 text-primary-600" aria-hidden="true" />
+          Liên hệ
+        </h1>
         <p className="mt-2 text-sm text-text-tertiary">
           {siteName} luôn sẵn sàng lắng nghe và hỗ trợ bạn.
         </p>

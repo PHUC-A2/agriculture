@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ClipboardList, CreditCard, RotateCcw, X, XCircle } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import {
   ORDER_STATUS_LABELS,
@@ -235,7 +235,11 @@ export function OrderDetailAdmin({ orderId }: OrderDetailAdminProps) {
           title="Không thể tải đơn hàng"
           description={error ?? "Đơn hàng không tồn tại."}
           action={
-            <Button variant="secondary" onClick={() => void load()}>
+            <Button
+              variant="secondary"
+              onClick={() => void load()}
+              leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+            >
               Thử lại
             </Button>
           }
@@ -262,7 +266,10 @@ export function OrderDetailAdmin({ orderId }: OrderDetailAdminProps) {
         </button>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-xl font-semibold text-text-primary">Đơn hàng {order.orderCode}</h1>
+            <h1 className="flex items-center gap-2 text-xl font-semibold text-text-primary">
+              <ClipboardList className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+              Đơn hàng {order.orderCode}
+            </h1>
             <p className="mt-1 text-sm text-text-tertiary">
               Đặt ngày {formatDateTime(order.createdAt)}
             </p>
@@ -448,6 +455,7 @@ export function OrderDetailAdmin({ orderId }: OrderDetailAdminProps) {
                         variant="secondary"
                         size="sm"
                         onClick={() => openTransition(status)}
+                        leftIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
                       >
                         Chuyển sang {ORDER_STATUS_LABELS[status]}
                       </Button>
@@ -460,13 +468,18 @@ export function OrderDetailAdmin({ orderId }: OrderDetailAdminProps) {
                 <div className="space-y-2">
                   <p className="text-sm font-medium text-text-secondary">Xác nhận thanh toán QR</p>
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" onClick={() => openPaymentConfirm(true)}>
+                    <Button
+                      size="sm"
+                      onClick={() => openPaymentConfirm(true)}
+                      leftIcon={<Check className="h-4 w-4" aria-hidden="true" />}
+                    >
                       Đã nhận tiền
                     </Button>
                     <Button
                       size="sm"
                       variant="secondary"
                       onClick={() => openPaymentConfirm(false)}
+                      leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
                     >
                       Chưa nhận tiền
                     </Button>
@@ -479,7 +492,12 @@ export function OrderDetailAdmin({ orderId }: OrderDetailAdminProps) {
                   <p className="text-sm font-medium text-text-secondary">
                     Xác nhận thu tiền COD
                   </p>
-                  <Button size="sm" variant="secondary" onClick={openCod}>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={openCod}
+                    leftIcon={<CreditCard className="h-4 w-4" aria-hidden="true" />}
+                  >
                     Cập nhật thanh toán
                   </Button>
                 </div>
@@ -487,7 +505,12 @@ export function OrderDetailAdmin({ orderId }: OrderDetailAdminProps) {
 
               {order.canCancel && (
                 <div className="border-t border-border pt-4">
-                  <Button variant="danger" size="sm" onClick={openCancel}>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={openCancel}
+                    leftIcon={<XCircle className="h-4 w-4" aria-hidden="true" />}
+                  >
                     Hủy đơn
                   </Button>
                 </div>
@@ -593,10 +616,15 @@ export function OrderDetailAdmin({ orderId }: OrderDetailAdminProps) {
               variant="secondary"
               onClick={() => setTransitionTarget(null)}
               disabled={submitting}
+              leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
             >
               Hủy
             </Button>
-            <Button isLoading={submitting} onClick={() => void handleStatusChange()}>
+            <Button
+              isLoading={submitting}
+              onClick={() => void handleStatusChange()}
+              leftIcon={<Check className="h-4 w-4" aria-hidden="true" />}
+            >
               Xác nhận
             </Button>
           </>
@@ -617,13 +645,19 @@ export function OrderDetailAdmin({ orderId }: OrderDetailAdminProps) {
         description="Đơn hàng sẽ được hủy và tồn kho được hoàn lại (nếu chưa giao)."
         footer={
           <>
-            <Button variant="secondary" onClick={() => setCancelOpen(false)} disabled={submitting}>
+            <Button
+              variant="secondary"
+              onClick={() => setCancelOpen(false)}
+              disabled={submitting}
+              leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
+            >
               Hủy
             </Button>
             <Button
               variant="danger"
               isLoading={submitting}
               onClick={() => void handleCancel()}
+              leftIcon={<Check className="h-4 w-4" aria-hidden="true" />}
             >
               Xác nhận hủy
             </Button>
@@ -655,10 +689,15 @@ export function OrderDetailAdmin({ orderId }: OrderDetailAdminProps) {
               variant="secondary"
               onClick={() => setPaymentConfirmReceived(null)}
               disabled={submitting}
+              leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
             >
               Hủy
             </Button>
-            <Button isLoading={submitting} onClick={() => void handlePaymentConfirm()}>
+            <Button
+              isLoading={submitting}
+              onClick={() => void handlePaymentConfirm()}
+              leftIcon={<Check className="h-4 w-4" aria-hidden="true" />}
+            >
               Xác nhận
             </Button>
           </>
@@ -696,10 +735,19 @@ export function OrderDetailAdmin({ orderId }: OrderDetailAdminProps) {
         description="Xác nhận thu tiền khi giao hàng hoặc điều chỉnh trạng thái thanh toán."
         footer={
           <>
-            <Button variant="secondary" onClick={() => setCodOpen(false)} disabled={submitting}>
+            <Button
+              variant="secondary"
+              onClick={() => setCodOpen(false)}
+              disabled={submitting}
+              leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
+            >
               Hủy
             </Button>
-            <Button isLoading={submitting} onClick={() => void handleCodUpdate()}>
+            <Button
+              isLoading={submitting}
+              onClick={() => void handleCodUpdate()}
+              leftIcon={<Check className="h-4 w-4" aria-hidden="true" />}
+            >
               Xác nhận
             </Button>
           </>

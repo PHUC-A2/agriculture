@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { QrCode, Save } from "lucide-react";
+import { QrCode, RotateCcw, Save } from "lucide-react";
 import { API_ROUTES } from "@/constants/routes";
 import { ApiClientError, apiRequest, getErrorMessage } from "@/lib/api-client";
 import { buildTransferContent, buildVietQrUrl } from "@/lib/qr-payment";
@@ -127,7 +127,11 @@ export function PaymentSettingsForm() {
           title="Không thể tải cấu hình thanh toán"
           description={error}
           action={
-            <Button variant="secondary" onClick={() => void load()}>
+            <Button
+              variant="secondary"
+              onClick={() => void load()}
+              leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+            >
               Thử lại
             </Button>
           }

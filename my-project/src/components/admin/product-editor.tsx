@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ImagePlus, Save } from "lucide-react";
+import { ArrowLeft, ImagePlus, Package, RotateCcw, Save, X } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { PRODUCT_STATUS_LABELS } from "@/constants/statuses";
 import { ApiClientError, apiRequest, apiUpload, getErrorMessage } from "@/lib/api-client";
+import { slugify } from "@/lib/utils";
 import type { AdminCategoryDto, AdminProductDto } from "@/models/admin.model";
 import type { Paginated } from "@/types";
 import { ProductImage } from "@/components/products";
@@ -49,6 +50,8 @@ export function ProductEditor({ productId }: ProductEditorProps) {
 
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
+  /** Đánh dấu người dùng đã tự sửa slug ⇒ ngừng sinh tự động từ tên. */
+  const [slugEdited, setSlugEdited] = useState(false);
   const [categoryId, setCategoryId] = useState("");
   const [shortDescription, setShortDescription] = useState("");
   const [description, setDescription] = useState("");
@@ -102,6 +105,16 @@ export function ProductEditor({ productId }: ProductEditorProps) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const handleNameChange = (value: string) => {
+    setName(value);
+    if (!slugEdited) setSlug(slugify(value));
+  };
+
+  const handleSlugChange = (value: string) => {
+    setSlug(value);
+    setSlugEdited(value.trim().length > 0);
+  };
 
   const handleThumbnailChange = (event: ChangeEvent<HTMLInputElement>) => {
     const selected = event.target.files?.[0] ?? null;
@@ -182,7 +195,11 @@ export function ProductEditor({ productId }: ProductEditorProps) {
           title="Không thể tải sản phẩm"
           description={error}
           action={
-            <Button variant="secondary" onClick={() => void load()}>
+            <Button
+              variant="secondary"
+              onClick={() => void load()}
+              leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+            >
               Thử lại
             </Button>
           }
@@ -208,7 +225,8 @@ export function ProductEditor({ productId }: ProductEditorProps) {
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Quay lại danh sách
           </button>
-          <h1 className="text-xl font-semibold text-text-primary">
+          <h1 className="flex items-center gap-2 text-xl font-semibold text-text-primary">
+            <Package className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
             {isEdit ? "Sửa sản phẩm" : "Thêm sản phẩm mới"}
           </h1>
         </div>
@@ -220,7 +238,7 @@ export function ProductEditor({ productId }: ProductEditorProps) {
             <Input
               label="Tên sản phẩm"
               value={name}
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) => handleNameChange(event.target.value)}
               error={fieldErrors.name}
               placeholder="Ví dụ: Gạo ST25 hữu cơ"
               required
@@ -228,9 +246,9 @@ export function ProductEditor({ productId }: ProductEditorProps) {
             <Input
               label="Đường dẫn (slug)"
               value={slug}
-              onChange={(event) => setSlug(event.target.value)}
+              onChange={(event) => handleSlugChange(event.target.value)}
               error={fieldErrors.slug}
-              hint="Bỏ trống để hệ thống tự sinh từ tên."
+              hint="Tự động sinh từ tên sản phẩm; có thể chỉnh lại nếu cần."
               placeholder="gao-st25-huu-co"
             />
             <Select
@@ -355,6 +373,7 @@ export function ProductEditor({ productId }: ProductEditorProps) {
               variant="secondary"
               onClick={() => router.push(ROUTES.admin.products)}
               disabled={submitting}
+              leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
             >
               Hủy
             </Button>

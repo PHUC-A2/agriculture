@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Package } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { isServiceError } from "@/lib/service-error";
 import { formatCurrency } from "@/lib/utils";
@@ -87,7 +88,10 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
             )}
           </div>
 
-          <h1 className="text-2xl font-bold text-text-primary md:text-3xl">{product.name}</h1>
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-text-primary md:text-3xl">
+            <Package className="h-6 w-6 shrink-0 text-primary-600" aria-hidden="true" />
+            {product.name}
+          </h1>
 
           {product.shortDescription && (
             <p className="text-sm text-text-secondary">{product.shortDescription}</p>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { ImagePlus, Save, Trash2 } from "lucide-react";
+import { ImagePlus, RotateCcw, Save, Trash2 } from "lucide-react";
 import { API_ROUTES } from "@/constants/routes";
 import { ApiClientError, apiRequest, apiUpload, getErrorMessage } from "@/lib/api-client";
 import type { AdminWebsiteSettingsDto } from "@/models/admin.model";
@@ -172,7 +172,11 @@ export function WebsiteSettingsForm() {
           title="Không thể tải cấu hình website"
           description={error}
           action={
-            <Button variant="secondary" onClick={() => void load()}>
+            <Button
+              variant="secondary"
+              onClick={() => void load()}
+              leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+            >
               Thử lại
             </Button>
           }

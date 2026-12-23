@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { PackagePlus } from "lucide-react";
+import { PackagePlus, RotateCcw, Warehouse } from "lucide-react";
 import { API_ROUTES } from "@/constants/routes";
 import { INVENTORY_CHANGE_TYPE_LABELS } from "@/constants/statuses";
 import { ApiClientError, apiRequest, getErrorMessage } from "@/lib/api-client";
@@ -117,7 +117,10 @@ export function InventoryManager({ product, onUpdated }: InventoryManagerProps) 
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-text-primary">Quản lý tồn kho</h2>
+          <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
+            <Warehouse className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+            Quản lý tồn kho
+          </h2>
           <p className="mt-1 text-sm text-text-tertiary">
             Tồn kho hiện tại: <span className="font-medium text-text-primary">{product.stockQuantity} {product.unit}</span>
           </p>
@@ -172,7 +175,11 @@ export function InventoryManager({ product, onUpdated }: InventoryManagerProps) 
             title="Không thể tải lịch sử"
             description={error}
             action={
-              <Button variant="secondary" onClick={() => void loadHistory()}>
+              <Button
+                variant="secondary"
+                onClick={() => void loadHistory()}
+                leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+              >
                 Thử lại
               </Button>
             }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import { ImagePlus } from "lucide-react";
+import { ImagePlus, Save, X } from "lucide-react";
+import { slugify } from "@/lib/utils";
 import { ProductImage } from "@/components/products";
 import { Button, Checkbox, Input, Textarea } from "@/components/ui";
 import type { AdminCategoryDto } from "@/models/admin.model";
@@ -27,12 +28,24 @@ export function CategoryForm({
 }: CategoryFormProps) {
   const [name, setName] = useState(initial?.name ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
+  /** Đánh dấu người dùng đã tự sửa slug ⇒ ngừng sinh tự động từ tên. */
+  const [slugEdited, setSlugEdited] = useState(false);
   const [description, setDescription] = useState(initial?.description ?? "");
   const [isActive, setIsActive] = useState(initial?.isActive ?? true);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
   const currentImage = preview ?? initial?.imageUrl ?? null;
+
+  const handleNameChange = (value: string) => {
+    setName(value);
+    if (!slugEdited) setSlug(slugify(value));
+  };
+
+  const handleSlugChange = (value: string) => {
+    setSlug(value);
+    setSlugEdited(value.trim().length > 0);
+  };
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const selected = event.target.files?.[0] ?? null;
@@ -57,7 +70,7 @@ export function CategoryForm({
       <Input
         label="Tên danh mục"
         value={name}
-        onChange={(event) => setName(event.target.value)}
+        onChange={(event) => handleNameChange(event.target.value)}
         error={fieldErrors.name}
         placeholder="Ví dụ: Rau củ hữu cơ"
         required
@@ -66,9 +79,9 @@ export function CategoryForm({
       <Input
         label="Đường dẫn (slug)"
         value={slug}
-        onChange={(event) => setSlug(event.target.value)}
+        onChange={(event) => handleSlugChange(event.target.value)}
         error={fieldErrors.slug}
-        hint="Bỏ trống để hệ thống tự sinh từ tên danh mục."
+        hint="Tự động sinh từ tên danh mục; có thể chỉnh lại nếu cần."
         placeholder="rau-cu-huu-co"
       />
 
@@ -104,10 +117,20 @@ export function CategoryForm({
       />
 
       <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
-        <Button type="button" variant="secondary" onClick={onCancel} disabled={submitting}>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={onCancel}
+          disabled={submitting}
+          leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
+        >
           Hủy
         </Button>
-        <Button type="submit" isLoading={submitting}>
+        <Button
+          type="submit"
+          isLoading={submitting}
+          leftIcon={<Save className="h-4 w-4" aria-hidden="true" />}
+        >
           {initial ? "Lưu thay đổi" : "Thêm danh mục"}
         </Button>
       </div>

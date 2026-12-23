@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { KeyRound } from "lucide-react";
+import { KeyRound, Save } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { changePasswordSchema } from "@/validators/auth.schema";
@@ -92,7 +92,11 @@ export function ChangePasswordForm() {
             autoComplete="new-password"
           />
 
-          <Button type="submit" isLoading={submitting}>
+          <Button
+            type="submit"
+            isLoading={submitting}
+            leftIcon={<Save className="h-4 w-4" aria-hidden="true" />}
+          >
             Cập nhật mật khẩu
           </Button>
         </form>

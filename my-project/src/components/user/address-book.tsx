@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { MapPin, Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { MapPin, Pencil, Plus, RotateCcw, Star, Trash2, X } from "lucide-react";
 import { API_ROUTES } from "@/constants/routes";
 import { ApiClientError, apiRequest, getErrorMessage } from "@/lib/api-client";
 import type { AddressDto } from "@/models/address.model";
@@ -145,7 +145,10 @@ export function AddressBook() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-text-primary">Sổ địa chỉ</h1>
+          <h1 className="flex items-center gap-2 text-xl font-semibold text-text-primary">
+            <MapPin className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+            Sổ địa chỉ
+          </h1>
           <p className="mt-1 text-sm text-text-tertiary">
             Quản lý địa chỉ nhận hàng để đặt hàng nhanh hơn.
           </p>
@@ -171,7 +174,11 @@ export function AddressBook() {
             title="Không thể tải sổ địa chỉ"
             description={error}
             action={
-              <Button variant="secondary" onClick={() => void load()}>
+              <Button
+                variant="secondary"
+                onClick={() => void load()}
+                leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+              >
                 Thử lại
               </Button>
             }
@@ -268,10 +275,20 @@ export function AddressBook() {
         description="Bạn có chắc chắn muốn xóa địa chỉ này không?"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setDeleteTarget(null)} disabled={deleting}>
+            <Button
+              variant="secondary"
+              onClick={() => setDeleteTarget(null)}
+              disabled={deleting}
+              leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
+            >
               Hủy
             </Button>
-            <Button variant="danger" isLoading={deleting} onClick={() => void handleDelete()}>
+            <Button
+              variant="danger"
+              isLoading={deleting}
+              onClick={() => void handleDelete()}
+              leftIcon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
+            >
               Xóa địa chỉ
             </Button>
           </>

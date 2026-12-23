@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { RotateCcw, UserCircle, Users } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { USER_STATUS_LABELS } from "@/constants/statuses";
 import { apiRequest, getErrorMessage } from "@/lib/api-client";
@@ -74,7 +75,10 @@ export function CustomerManager() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-text-primary">Quản lý khách hàng</h1>
+        <h1 className="flex items-center gap-2 text-xl font-semibold text-text-primary">
+          <Users className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+          Quản lý khách hàng
+        </h1>
         <p className="mt-1 text-sm text-text-tertiary">
           Xem hồ sơ, lịch sử mua hàng và khóa/mở khóa tài khoản khách hàng.
         </p>
@@ -116,7 +120,11 @@ export function CustomerManager() {
             title="Không thể tải khách hàng"
             description={error}
             action={
-              <Button variant="secondary" onClick={() => void load()}>
+              <Button
+                variant="secondary"
+                onClick={() => void load()}
+                leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+              >
                 Thử lại
               </Button>
             }
@@ -166,6 +174,7 @@ export function CustomerManager() {
                         variant="ghost"
                         size="sm"
                         onClick={() => router.push(ROUTES.admin.userDetail(customer.id))}
+                        leftIcon={<UserCircle className="h-4 w-4" aria-hidden="true" />}
                       >
                         Xem chi tiết
                       </Button>

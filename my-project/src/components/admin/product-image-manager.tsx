@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent } from "react";
-import { ArrowDown, ArrowUp, ImagePlus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ImagePlus, Images, Trash2, Upload, X } from "lucide-react";
 import { API_ROUTES } from "@/constants/routes";
 import { apiRequest, apiUpload, getErrorMessage } from "@/lib/api-client";
 import type { AdminProductDto } from "@/models/admin.model";
@@ -89,7 +89,10 @@ export function ProductImageManager({ product, onUpdated }: ProductImageManagerP
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-text-primary">Bộ ảnh sản phẩm</h2>
+          <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
+            <Images className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+            Bộ ảnh sản phẩm
+          </h2>
           <p className="mt-1 text-sm text-text-tertiary">
             Thêm, xóa và sắp xếp thứ tự ảnh hiển thị trong chi tiết sản phẩm.
           </p>
@@ -111,7 +114,12 @@ export function ProductImageManager({ product, onUpdated }: ProductImageManagerP
 
       {files.length > 0 && (
         <div className="mt-3">
-          <Button size="sm" isLoading={uploading} onClick={() => void handleUpload()}>
+          <Button
+            size="sm"
+            isLoading={uploading}
+            onClick={() => void handleUpload()}
+            leftIcon={<Upload className="h-4 w-4" aria-hidden="true" />}
+          >
             Tải {files.length} ảnh lên
           </Button>
         </div>
@@ -175,10 +183,20 @@ export function ProductImageManager({ product, onUpdated }: ProductImageManagerP
         description="Bạn có chắc chắn muốn xóa ảnh này không?"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setDeleteTarget(null)} disabled={deleting}>
+            <Button
+              variant="secondary"
+              onClick={() => setDeleteTarget(null)}
+              disabled={deleting}
+              leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
+            >
               Hủy
             </Button>
-            <Button variant="danger" isLoading={deleting} onClick={() => void handleDelete()}>
+            <Button
+              variant="danger"
+              isLoading={deleting}
+              onClick={() => void handleDelete()}
+              leftIcon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
+            >
               Xóa ảnh
             </Button>
           </>

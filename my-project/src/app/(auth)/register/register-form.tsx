@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Mail, Phone, User } from "lucide-react";
+import { Mail, Phone, User, UserPlus } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { registerSchema } from "@/validators/auth.schema";
@@ -95,7 +95,10 @@ export function RegisterForm() {
   return (
     <div className="space-y-5">
       <div className="space-y-1 text-center">
-        <h1 className="text-lg font-semibold text-text-primary">Tạo tài khoản</h1>
+        <h1 className="flex items-center justify-center gap-2 text-lg font-semibold text-text-primary">
+          <UserPlus className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+          Tạo tài khoản
+        </h1>
         <p className="text-sm text-text-tertiary">Đăng ký để mua nông sản địa phương nhanh chóng hơn.</p>
       </div>
 
@@ -151,7 +154,12 @@ export function RegisterForm() {
           autoComplete="new-password"
         />
 
-        <Button type="submit" fullWidth isLoading={submitting}>
+        <Button
+          type="submit"
+          fullWidth
+          isLoading={submitting}
+          leftIcon={<UserPlus className="h-4 w-4" aria-hidden="true" />}
+        >
           Đăng ký
         </Button>
       </form>

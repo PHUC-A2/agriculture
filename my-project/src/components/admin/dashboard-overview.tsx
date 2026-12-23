@@ -1,6 +1,8 @@
 import Link from "next/link";
 import {
+  ArrowRight,
   FolderTree,
+  LayoutDashboard,
   Package,
   Receipt,
   ScrollText,
@@ -61,7 +63,10 @@ export function AdminDashboard({ overview }: AdminDashboardProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-text-primary">Tổng quan quản trị</h2>
+        <h2 className="flex items-center gap-2 text-xl font-semibold text-text-primary">
+          <LayoutDashboard className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+          Tổng quan quản trị
+        </h2>
         <p className="mt-1 text-sm text-text-tertiary">
           Số liệu kinh doanh, doanh thu và hoạt động gần đây của cửa hàng.
         </p>
@@ -139,8 +144,9 @@ export function AdminDashboard({ overview }: AdminDashboardProps) {
             <h3 className="text-base font-semibold text-text-primary">Đơn hàng gần đây</h3>
             <Link
               href={ROUTES.admin.orders}
-              className="text-sm font-medium text-primary-600 hover:text-primary-700"
+              className="inline-flex items-center gap-2 text-sm font-medium text-primary-600 hover:text-primary-700"
             >
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
               Xem tất cả
             </Link>
           </div>

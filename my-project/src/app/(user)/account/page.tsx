@@ -3,11 +3,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
+  ArrowRight,
   ClipboardList,
   KeyRound,
+  LayoutDashboard,
   MapPin,
   PackageSearch,
+  Pencil,
+  Settings,
   ShieldCheck,
+  ShoppingBag,
   UserCircle,
 } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
@@ -65,7 +70,10 @@ function AccountOverview({ overview }: { overview: AccountOverviewDto }) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-text-primary">Tài khoản của tôi</h1>
+        <h1 className="flex items-center gap-2 text-xl font-semibold text-text-primary">
+          <LayoutDashboard className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+          Tài khoản của tôi
+        </h1>
         <p className="mt-1 text-sm text-text-tertiary">
           Quản lý thông tin cá nhân, theo dõi đơn hàng và truy cập nhanh các chức năng.
         </p>
@@ -82,8 +90,9 @@ function AccountOverview({ overview }: { overview: AccountOverviewDto }) {
         </div>
         <Link
           href={ROUTES.user.profile}
-          className="inline-flex h-10 items-center justify-center rounded-md border border-border-strong px-4 text-sm font-medium text-text-primary transition-colors duration-150 hover:bg-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border-strong px-4 text-sm font-medium text-text-primary transition-colors duration-150 hover:bg-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
         >
+          <Pencil className="h-4 w-4" aria-hidden="true" />
           Chỉnh sửa hồ sơ
         </Link>
       </Card>
@@ -102,7 +111,10 @@ function AccountOverview({ overview }: { overview: AccountOverviewDto }) {
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-text-primary">Đơn hàng theo trạng thái</h2>
+        <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
+          <ClipboardList className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+          Đơn hàng theo trạng thái
+        </h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           <Card variant="statistic" className="flex flex-col gap-1">
             <p className="text-sm text-text-tertiary">Tổng số đơn</p>
@@ -119,12 +131,16 @@ function AccountOverview({ overview }: { overview: AccountOverviewDto }) {
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-text-primary">Đơn hàng gần đây</h2>
+          <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
+            <ClipboardList className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+            Đơn hàng gần đây
+          </h2>
           {recentOrders.length > 0 && (
             <Link
               href={ROUTES.user.orders}
-              className="text-sm font-medium text-primary-700 hover:text-primary-800"
+              className="inline-flex items-center gap-2 text-sm font-medium text-primary-700 hover:text-primary-800"
             >
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
               Xem tất cả
             </Link>
           )}
@@ -139,8 +155,9 @@ function AccountOverview({ overview }: { overview: AccountOverviewDto }) {
               action={
                 <Link
                   href={ROUTES.public.products}
-                  className="inline-flex h-10 items-center justify-center rounded-md bg-primary-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-primary-700"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-primary-700"
                 >
+                  <ShoppingBag className="h-4 w-4" aria-hidden="true" />
                   Xem sản phẩm
                 </Link>
               }
@@ -167,8 +184,9 @@ function AccountOverview({ overview }: { overview: AccountOverviewDto }) {
         </div>
         <Link
           href={ROUTES.user.settings}
-          className="inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-border-strong px-3 text-sm font-medium text-text-primary transition-colors duration-150 hover:bg-surface-secondary"
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md border border-border-strong px-3 text-sm font-medium text-text-primary transition-colors duration-150 hover:bg-surface-secondary"
         >
+          <Settings className="h-4 w-4" aria-hidden="true" />
           Quản lý
         </Link>
       </Card>

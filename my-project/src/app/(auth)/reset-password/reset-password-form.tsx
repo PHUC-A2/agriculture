@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { KeyRound } from "lucide-react";
+import { AlertTriangle, KeyRound, RotateCcw } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { resetPasswordSchema } from "@/validators/auth.schema";
@@ -24,14 +24,18 @@ export function ResetPasswordForm() {
   if (!token) {
     return (
       <div className="space-y-4 text-center">
-        <h1 className="text-lg font-semibold text-text-primary">Liên kết không hợp lệ</h1>
+        <h1 className="flex items-center justify-center gap-2 text-lg font-semibold text-text-primary">
+          <AlertTriangle className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+          Liên kết không hợp lệ
+        </h1>
         <p className="text-sm text-text-tertiary">
           Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu liên kết mới.
         </p>
         <Link
           href={ROUTES.auth.forgotPassword}
-          className="inline-flex h-10 items-center justify-center rounded-md bg-primary-600 px-4 text-sm font-medium text-white hover:bg-primary-700"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary-600 px-4 text-sm font-medium text-white hover:bg-primary-700"
         >
+          <RotateCcw className="h-4 w-4" aria-hidden="true" />
           Yêu cầu liên kết mới
         </Link>
       </div>
@@ -76,7 +80,10 @@ export function ResetPasswordForm() {
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary-50 text-primary-700">
           <KeyRound className="h-6 w-6" aria-hidden="true" />
         </span>
-        <h1 className="text-lg font-semibold text-text-primary">Đặt lại mật khẩu</h1>
+        <h1 className="flex items-center justify-center gap-2 text-lg font-semibold text-text-primary">
+          <KeyRound className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+          Đặt lại mật khẩu
+        </h1>
         <p className="text-sm text-text-tertiary">Tạo mật khẩu mới cho tài khoản của bạn.</p>
       </div>
 
@@ -100,7 +107,12 @@ export function ResetPasswordForm() {
           autoComplete="new-password"
         />
 
-        <Button type="submit" fullWidth isLoading={submitting}>
+        <Button
+          type="submit"
+          fullWidth
+          isLoading={submitting}
+          leftIcon={<KeyRound className="h-4 w-4" aria-hidden="true" />}
+        >
           Đặt lại mật khẩu
         </Button>
       </form>
