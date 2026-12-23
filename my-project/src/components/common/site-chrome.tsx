@@ -23,7 +23,7 @@ export async function SiteHeader() {
       <Header
         siteName={settings.siteName}
         siteLogo={settings.siteLogo}
-        user={user ? { name: user.fullName, role: user.role } : null}
+        user={user ? { name: user.fullName, avatarUrl: user.avatarUrl, role: user.role } : null}
       />
     </>
   );

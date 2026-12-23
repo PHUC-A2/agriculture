@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { phoneStringSchema } from "@/validators/phone";
 
 /**
  * Schema validate cho nhóm chức năng Xác thực & Tài khoản (T03 — UC01–UC06).
@@ -8,9 +9,6 @@ import { z } from "zod";
 const EMAIL_MESSAGE = "Email không đúng định dạng.";
 const REQUIRED_EMAIL_MESSAGE = "Vui lòng nhập email.";
 const REQUIRED_PASSWORD_MESSAGE = "Vui lòng nhập mật khẩu.";
-
-/** Số điện thoại Việt Nam: bắt đầu bằng 0 hoặc +84, theo sau là 9–10 chữ số. */
-const PHONE_PATTERN = /^(?:0|\+84)\d{9,10}$/;
 
 /**
  * Chính sách mật khẩu dùng chung cho toàn hệ thống:
@@ -35,14 +33,7 @@ export const registerSchema = z
       .max(150, "Họ và tên không được vượt quá 150 ký tự."),
     email: emailSchema,
     phone: z
-      .union([
-        z.literal(""),
-        z
-          .string()
-          .trim()
-          .max(20, "Số điện thoại không được vượt quá 20 ký tự.")
-          .regex(PHONE_PATTERN, "Số điện thoại không đúng định dạng."),
-      ])
+      .union([z.literal(""), phoneStringSchema()])
       .optional()
       .transform((value) => (value ? value : undefined)),
     password: passwordSchema,

@@ -9,3 +9,5 @@ export * from "./product-grid";
 export * from "./product-grid-skeleton";
 export * from "./product-image";
 export * from "./product-pagination";
+export * from "./product-search-box";
+export * from "./product-suggestions";

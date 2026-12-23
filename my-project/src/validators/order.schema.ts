@@ -1,13 +1,11 @@
 import { z } from "zod";
 import { paginationQuerySchema } from "@/validators/catalog.schema";
+import { phoneStringSchema } from "@/validators/phone";
 
 /**
  * Schema validate cho đơn hàng (T05.4, T06.1–T06.3 — UC12–UC15).
  * KHÔNG nhận `userId`, `totalAmount` hay `status` từ Frontend.
  */
-
-/** Số điện thoại Việt Nam: bắt đầu bằng 0 hoặc +84, theo sau là 9–10 chữ số. */
-const PHONE_PATTERN = /^(?:0|\+84)\d{9,10}$/;
 
 function emptyToUndefined(value: unknown): unknown {
   if (value === "" || value === null || value === undefined) return undefined;
@@ -21,10 +19,7 @@ export const createOrderSchema = z.object({
     .trim()
     .min(1, "Vui lòng nhập tên người nhận.")
     .max(150, "Tên người nhận không được vượt quá 150 ký tự."),
-  recipientPhone: z
-    .string({ error: "Vui lòng nhập số điện thoại." })
-    .trim()
-    .regex(PHONE_PATTERN, "Số điện thoại không đúng định dạng."),
+  recipientPhone: phoneStringSchema(),
   shippingAddress: z
     .string({ error: "Vui lòng nhập địa chỉ giao hàng." })
     .trim()

@@ -1,13 +1,11 @@
 import { z } from "zod";
+import { phoneStringSchema } from "@/validators/phone";
 
 /**
  * Schema validate cho khu vực tài khoản USER (T07 — UC16, UC17).
  * `PATCH /api/account/profile` chỉ cho phép đổi họ tên, SĐT và ảnh đại diện;
  * Email và vai trò KHÔNG bao giờ được nhận từ request.
  */
-
-/** Số điện thoại Việt Nam: bắt đầu bằng 0 hoặc +84, theo sau là 9–10 chữ số. */
-const PHONE_PATTERN = /^(?:0|\+84)\d{9,10}$/;
 
 /** Ảnh đại diện: định dạng và dung lượng tối đa cho phép tải lên. */
 export const AVATAR_ALLOWED_TYPES = [
@@ -33,14 +31,7 @@ export const updateProfileSchema = z.object({
     .min(1, "Vui lòng nhập họ và tên.")
     .max(150, "Họ và tên không được vượt quá 150 ký tự."),
   phone: z
-    .union([
-      z.literal(""),
-      z
-        .string()
-        .trim()
-        .max(20, "Số điện thoại không được vượt quá 20 ký tự.")
-        .regex(PHONE_PATTERN, "Số điện thoại không đúng định dạng."),
-    ])
+    .union([z.literal(""), phoneStringSchema()])
     .optional()
     .transform((value) => (value ? value : null)),
   avatarUrl: z

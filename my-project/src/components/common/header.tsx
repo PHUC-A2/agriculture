@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -17,13 +17,15 @@ import {
 import { PUBLIC_NAV } from "@/constants/navigation";
 import { ROUTES } from "@/constants/routes";
 import { cn } from "@/lib/utils";
-import { Drawer, Dropdown, SearchInput } from "@/components/ui";
+import { Avatar, Drawer, Dropdown } from "@/components/ui";
 import { useCart } from "@/components/cart";
-import { ProductImage } from "@/components/products";
+import { ProductImage, ProductSearchBox } from "@/components/products";
 import { useLogout } from "@/hooks";
 
 export interface HeaderUser {
   name: string;
+  /** Ảnh đại diện người dùng; null thì hiển thị biểu tượng mặc định. */
+  avatarUrl?: string | null;
   role: "ADMIN" | "USER";
 }
 
@@ -60,27 +62,10 @@ export function Header({ siteName = "Nông sản địa phương", siteLogo = nu
   const { itemCount, openDrawer } = useCart();
   const { logout } = useLogout();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [keyword, setKeyword] = useState("");
 
   const handleLogout = () => {
     setMobileOpen(false);
     void logout();
-  };
-
-  const submitSearch = () => {
-    const value = keyword.trim();
-    if (value.length === 0) {
-      router.push(ROUTES.public.products);
-      return;
-    }
-    router.push(`${ROUTES.public.products}?keyword=${encodeURIComponent(value)}`);
-    setMobileOpen(false);
-  };
-
-  const handleSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter") {
-      submitSearch();
-    }
   };
 
   return (
@@ -114,14 +99,7 @@ export function Header({ siteName = "Nông sản địa phương", siteLogo = nu
 
         <div className="ml-auto flex items-center gap-1 lg:ml-0">
           <div className="hidden w-56 md:block lg:w-64">
-            <SearchInput
-              value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
-              onKeyDown={handleSearchKeyDown}
-              onClear={() => setKeyword("")}
-              placeholder="Tìm nông sản..."
-              aria-label="Tìm kiếm sản phẩm"
-            />
+            <ProductSearchBox />
           </div>
 
           <button
@@ -142,7 +120,11 @@ export function Header({ siteName = "Nông sản địa phương", siteLogo = nu
             <Dropdown
               trigger={
                 <span className="inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-text-secondary transition-colors duration-150 hover:bg-surface-secondary hover:text-text-primary">
-                  <UserCircle className="h-5 w-5" aria-hidden="true" />
+                  {user.avatarUrl ? (
+                    <Avatar src={user.avatarUrl} name={user.name} size="sm" />
+                  ) : (
+                    <UserCircle className="h-5 w-5" aria-hidden="true" />
+                  )}
                   <span className="hidden max-w-[8rem] truncate sm:block">{user.name}</span>
                   <ChevronDown className="h-4 w-4" aria-hidden="true" />
                 </span>
@@ -205,14 +187,7 @@ export function Header({ siteName = "Nông sản địa phương", siteLogo = nu
 
       <Drawer open={mobileOpen} onClose={() => setMobileOpen(false)} side="left" title="Menu" width="sm">
         <div className="space-y-4">
-          <SearchInput
-            value={keyword}
-            onChange={(event) => setKeyword(event.target.value)}
-            onKeyDown={handleSearchKeyDown}
-            onClear={() => setKeyword("")}
-            placeholder="Tìm nông sản..."
-            aria-label="Tìm kiếm sản phẩm"
-          />
+          <ProductSearchBox onNavigate={() => setMobileOpen(false)} />
           <nav aria-label="Điều hướng di động" className="flex flex-col gap-1">
             {PUBLIC_NAV.map((item) => (
               <Link

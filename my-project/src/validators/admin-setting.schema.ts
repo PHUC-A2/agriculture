@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { phoneStringSchema } from "@/validators/phone";
 
 /**
  * Schema validate cho cấu hình hệ thống (T10 — UC25, UC26).
@@ -29,15 +30,7 @@ const optionalImageRef = (message: string) =>
     z.string().trim().max(500, "Đường dẫn ảnh không được vượt quá 500 ký tự.").regex(IMAGE_REF_PATTERN, message).optional(),
   );
 
-const optionalPhone = z.preprocess(
-  emptyToUndefined,
-  z
-    .string()
-    .trim()
-    .max(20, "Số điện thoại không được vượt quá 20 ký tự.")
-    .regex(/^(?:0|\+84)\d{9,10}$/, "Số điện thoại không đúng định dạng.")
-    .optional(),
-);
+const optionalPhone = z.preprocess(emptyToUndefined, phoneStringSchema().optional());
 
 const optionalEmail = z.preprocess(
   emptyToUndefined,
