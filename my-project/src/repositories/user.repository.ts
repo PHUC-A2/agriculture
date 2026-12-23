@@ -65,3 +65,26 @@ export function markUserEmailVerified(id: string, at: Date): Promise<User> {
 export function updateUserPassword(id: string, passwordHash: string): Promise<User> {
   return prisma.user.update({ where: { id }, data: { passwordHash } });
 }
+
+export type UpdateUserProfileData = {
+  fullName: string;
+  /** `undefined` ⇒ giữ nguyên; `null` ⇒ xóa số điện thoại. */
+  phone?: string | null;
+  /** `undefined` ⇒ giữ nguyên; `null` ⇒ xóa ảnh đại diện. */
+  avatarUrl?: string | null;
+};
+
+/**
+ * Cập nhật hồ sơ cá nhân (T07.2): chỉ họ tên, SĐT và ảnh đại diện.
+ * Email và vai trò KHÔNG bao giờ được truyền vào đây.
+ */
+export function updateUserProfile(id: string, data: UpdateUserProfileData): Promise<User> {
+  return prisma.user.update({
+    where: { id },
+    data: {
+      fullName: data.fullName,
+      ...(data.phone === undefined ? {} : { phone: data.phone }),
+      ...(data.avatarUrl === undefined ? {} : { avatarUrl: data.avatarUrl }),
+    },
+  });
+}

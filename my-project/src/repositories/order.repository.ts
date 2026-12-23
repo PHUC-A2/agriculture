@@ -1,4 +1,4 @@
-import type { PaymentMethod, Prisma } from "@/generated/prisma/client";
+import type { OrderStatus, PaymentMethod, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -216,6 +216,33 @@ export async function listOrdersByUser(
   ]);
 
   return { items, total };
+}
+
+/** Đếm số đơn của một người dùng theo từng trạng thái (T07.1 — tổng quan tài khoản). */
+export async function countOrdersByStatusForUser(
+  userId: string,
+): Promise<Map<OrderStatus, number>> {
+  const groups = await prisma.order.groupBy({
+    by: ["status"],
+    where: { userId },
+    _count: { _all: true },
+  });
+  return new Map(groups.map((group) => [group.status, group._count._all]));
+}
+
+/** T08.1 — Đếm toàn bộ đơn hàng theo từng trạng thái (dashboard quản trị). */
+export async function countAllOrdersByStatus(): Promise<Map<OrderStatus, number>> {
+  const groups = await prisma.order.groupBy({ by: ["status"], _count: { _all: true } });
+  return new Map(groups.map((group) => [group.status, group._count._all]));
+}
+
+/** T08.1 — Danh sách đơn hàng gần đây cho dashboard quản trị. */
+export function listRecentOrders(limit: number): Promise<OrderSummaryRecord[]> {
+  return prisma.order.findMany({
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    include: ORDER_SUMMARY_INCLUDE,
+  });
 }
 
 /**

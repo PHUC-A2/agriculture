@@ -1,4 +1,4 @@
-import type { Category } from "@/generated/prisma/client";
+import type { Category, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -52,4 +52,80 @@ export async function countActiveProductsByCategory(): Promise<Map<string, numbe
   });
 
   return new Map(groups.map((group) => [group.categoryId, group._count._all]));
+}
+
+// ---------------------------------------------------------------------------
+// T08.2 — Truy vấn phục vụ khu vực quản trị danh mục (UC19)
+// ---------------------------------------------------------------------------
+
+export type CategoryAdminRecord = Category & { _count: { products: number } };
+
+export type ListCategoriesAdminParams = {
+  keyword?: string;
+  page: number;
+  pageSize: number;
+};
+
+/** Danh sách danh mục (mọi trạng thái) kèm số sản phẩm + phân trang. */
+export async function listCategoriesAdmin(
+  params: ListCategoriesAdminParams,
+): Promise<{ items: CategoryAdminRecord[]; total: number }> {
+  const where: Prisma.CategoryWhereInput = params.keyword
+    ? { name: { contains: params.keyword } }
+    : {};
+  const skip = (params.page - 1) * params.pageSize;
+
+  const [items, total] = await prisma.$transaction([
+    prisma.category.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip,
+      take: params.pageSize,
+      include: { _count: { select: { products: true } } },
+    }),
+    prisma.category.count({ where }),
+  ]);
+
+  return { items, total };
+}
+
+export function findCategoryById(id: string): Promise<Category | null> {
+  return prisma.category.findUnique({ where: { id } });
+}
+
+export function findCategoryBySlug(slug: string): Promise<Category | null> {
+  return prisma.category.findUnique({ where: { slug } });
+}
+
+export function findCategoryByName(name: string): Promise<Category | null> {
+  return prisma.category.findUnique({ where: { name } });
+}
+
+export type UpsertCategoryData = {
+  name: string;
+  slug: string;
+  description: string | null;
+  imageUrl: string | null;
+  isActive: boolean;
+};
+
+export function createCategory(data: UpsertCategoryData): Promise<Category> {
+  return prisma.category.create({ data });
+}
+
+export function updateCategory(id: string, data: UpsertCategoryData): Promise<Category> {
+  return prisma.category.update({ where: { id }, data });
+}
+
+/** Đếm toàn bộ sản phẩm (mọi trạng thái) thuộc danh mục — quyết định xóa cứng hay ẩn. */
+export function countProductsByCategory(categoryId: string): Promise<number> {
+  return prisma.product.count({ where: { categoryId } });
+}
+
+export function deleteCategory(id: string): Promise<Category> {
+  return prisma.category.delete({ where: { id } });
+}
+
+export function setCategoryActive(id: string, isActive: boolean): Promise<Category> {
+  return prisma.category.update({ where: { id }, data: { isActive } });
 }

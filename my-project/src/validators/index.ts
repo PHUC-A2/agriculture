@@ -9,3 +9,4 @@ export * from "./catalog.schema";
 export * from "./cart.schema";
 export * from "./address.schema";
 export * from "./order.schema";
+export * from "./account.schema";

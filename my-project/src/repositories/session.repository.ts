@@ -37,6 +37,17 @@ export function findActiveSessionById(id: string): Promise<UserSession | null> {
   });
 }
 
+/**
+ * Liệt kê các phiên đang hoạt động (chưa thu hồi, chưa hết hạn) của một người dùng
+ * để hiển thị danh sách thiết bị (T07.3). KHÔNG dùng `refreshTokenHash` ở tầng UI.
+ */
+export function listActiveSessionsByUser(userId: string): Promise<UserSession[]> {
+  return prisma.userSession.findMany({
+    where: { userId, revokedAt: null, expiresAt: { gt: new Date() } },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
 export function revokeSession(id: string, at: Date = new Date()): Promise<number> {
   return prisma.userSession
     .updateMany({ where: { id, revokedAt: null }, data: { revokedAt: at } })

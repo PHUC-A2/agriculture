@@ -13,3 +13,8 @@ export * from "./catalog.controller";
 export * from "./cart.controller";
 export * from "./address.controller";
 export * from "./order.controller";
+export * from "./account.controller";
+export * from "./admin-dashboard.controller";
+export * from "./admin-category.controller";
+export * from "./admin-product.controller";
+export * from "./admin-inventory.controller";

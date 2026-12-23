@@ -114,7 +114,7 @@ function toPaymentSummaryDto(payment: PaymentRow, snapshot: BankSnapshot | null)
   };
 }
 
-function toOrderSummaryDto(order: OrderSummaryRecord): OrderSummaryDto {
+export function toOrderSummaryDto(order: OrderSummaryRecord): OrderSummaryDto {
   const first: SummaryItemRow | undefined = order.items[0];
   return {
     id: order.id,

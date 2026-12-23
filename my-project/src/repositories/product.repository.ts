@@ -1,4 +1,4 @@
-import type { Prisma, Product } from "@/generated/prisma/client";
+import type { Prisma, Product, ProductImage, ProductStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { ProductSort } from "@/validators/catalog.schema";
 
@@ -114,4 +114,129 @@ export async function searchActiveProducts(
   ]);
 
   return { items, total };
+}
+
+// ---------------------------------------------------------------------------
+// T08.3 — Truy vấn phục vụ khu vực quản trị sản phẩm & hình ảnh (UC20)
+// ---------------------------------------------------------------------------
+
+export const ADMIN_PRODUCT_INCLUDE = {
+  category: { select: { id: true, name: true, slug: true } },
+  images: {
+    orderBy: { sortOrder: "asc" },
+    select: { id: true, imageUrl: true, sortOrder: true },
+  },
+} satisfies Prisma.ProductInclude;
+
+export type AdminProductRecord = Prisma.ProductGetPayload<{ include: typeof ADMIN_PRODUCT_INCLUDE }>;
+
+export type ListProductsAdminParams = {
+  keyword?: string;
+  categoryId?: string;
+  status?: ProductStatus;
+  sort: ProductSort;
+  page: number;
+  pageSize: number;
+};
+
+/** Danh sách sản phẩm (mọi trạng thái) kèm danh mục/ảnh + phân trang cho quản trị. */
+export async function listProductsAdmin(
+  params: ListProductsAdminParams,
+): Promise<{ items: AdminProductRecord[]; total: number }> {
+  const where: Prisma.ProductWhereInput = {};
+  if (params.keyword) where.name = { contains: params.keyword };
+  if (params.categoryId) where.categoryId = params.categoryId;
+  if (params.status) where.status = params.status;
+
+  const skip = (params.page - 1) * params.pageSize;
+  const [items, total] = await prisma.$transaction([
+    prisma.product.findMany({
+      where,
+      orderBy: buildProductOrderBy(params.sort),
+      skip,
+      take: params.pageSize,
+      include: ADMIN_PRODUCT_INCLUDE,
+    }),
+    prisma.product.count({ where }),
+  ]);
+
+  return { items, total };
+}
+
+export function findAdminProductById(id: string): Promise<AdminProductRecord | null> {
+  return prisma.product.findUnique({ where: { id }, include: ADMIN_PRODUCT_INCLUDE });
+}
+
+/** Lấy sản phẩm theo slug bất kể trạng thái (kiểm tra trùng khi tạo/cập nhật). */
+export function findProductBySlugAnyStatus(slug: string): Promise<Product | null> {
+  return prisma.product.findUnique({ where: { slug } });
+}
+
+export type UpsertProductData = {
+  categoryId: string;
+  name: string;
+  slug: string;
+  shortDescription: string | null;
+  description: string | null;
+  price: bigint;
+  unit: string;
+  stockQuantity: number;
+  origin: string | null;
+  specifications: string | null;
+  thumbnailUrl: string | null;
+  isFeatured: boolean;
+  status: ProductStatus;
+};
+
+export function createProduct(data: UpsertProductData): Promise<Product> {
+  return prisma.product.create({ data });
+}
+
+export function updateProduct(id: string, data: UpsertProductData): Promise<Product> {
+  return prisma.product.update({ where: { id }, data });
+}
+
+export function setProductStatus(id: string, status: ProductStatus): Promise<Product> {
+  return prisma.product.update({ where: { id }, data: { status } });
+}
+
+/** Đếm số dòng sản phẩm đã xuất hiện trong đơn hàng — quyết định xóa cứng hay ẩn. */
+export function countOrderItemsByProduct(productId: string): Promise<number> {
+  return prisma.orderItem.count({ where: { productId } });
+}
+
+export function deleteProduct(id: string): Promise<Product> {
+  return prisma.product.delete({ where: { id } });
+}
+
+/** Thêm nhiều ảnh cho sản phẩm, đánh số thứ tự nối tiếp từ `startOrder`. */
+export function createProductImages(
+  productId: string,
+  urls: string[],
+  startOrder: number,
+): Promise<Prisma.BatchPayload> {
+  return prisma.productImage.createMany({
+    data: urls.map((imageUrl, index) => ({ productId, imageUrl, sortOrder: startOrder + index })),
+  });
+}
+
+export function findProductImageById(id: string): Promise<ProductImage | null> {
+  return prisma.productImage.findUnique({ where: { id } });
+}
+
+export function countProductImages(productId: string): Promise<number> {
+  return prisma.productImage.count({ where: { productId } });
+}
+
+export function deleteProductImage(id: string): Promise<ProductImage> {
+  return prisma.productImage.delete({ where: { id } });
+}
+
+/** Sắp xếp lại `sort_order` của ảnh theo thứ tự id mong muốn trong một giao dịch. */
+export async function reorderProductImages(productId: string, orderedIds: string[]): Promise<void> {
+  await prisma.$transaction(
+    orderedIds.map((id, index) =>
+      prisma.productImage.updateMany({ where: { id, productId }, data: { sortOrder: index } }),
+    ),
+  );
 }

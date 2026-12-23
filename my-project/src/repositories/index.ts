@@ -14,3 +14,5 @@ export * from "./cart.repository";
 export * from "./address.repository";
 export * from "./order.repository";
 export * from "./payment-setting.repository";
+export * from "./inventory.repository";
+export * from "./dashboard.repository";

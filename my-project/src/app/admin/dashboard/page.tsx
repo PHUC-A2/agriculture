@@ -1,28 +1,54 @@
 import type { Metadata } from "next";
-import { EmptyState } from "@/components/ui";
+import { Suspense } from "react";
+import { AdminDashboard } from "@/components/admin";
+import { Card, Skeleton } from "@/components/ui";
+import { ROUTES } from "@/constants/routes";
+import { requireAdminPage } from "@/lib/admin-guard";
+import { getDashboardOverview } from "@/services/admin-dashboard.service";
 
 export const metadata: Metadata = {
   title: "Tổng quan quản trị",
 };
 
 /**
- * Khung trang Dashboard quản trị (T01.5).
- * Số liệu, biểu đồ và thống kê được bổ sung ở T08.
+ * Dashboard quản trị (T08.1 — UC18).
+ * Số liệu, doanh thu (chỉ tính đơn đã thanh toán), đơn hàng và nhật ký gần đây.
  */
 export default function AdminDashboardPage() {
   return (
+    <Suspense fallback={<DashboardSkeleton />}>
+      <DashboardContent />
+    </Suspense>
+  );
+}
+
+async function DashboardContent() {
+  await requireAdminPage(ROUTES.admin.dashboard);
+  const overview = await getDashboardOverview();
+  return <AdminDashboard overview={overview} />;
+}
+
+function DashboardSkeleton() {
+  return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold text-text-primary">Tổng quan quản trị</h2>
-        <p className="mt-1 text-sm text-text-tertiary">
-          Khung trang quản trị — số liệu kinh doanh sẽ được bổ sung ở task quản trị.
-        </p>
+      <Skeleton className="h-7 w-56" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <Card key={index}>
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="mt-3 h-8 w-1/3" />
+          </Card>
+        ))}
       </div>
-      <div className="rounded-lg border border-border bg-surface shadow-card">
-        <EmptyState
-          title="Chưa có dữ liệu"
-          description="Bảng điều khiển sẽ hiển thị số liệu sau khi hoàn thiện các chức năng quản trị."
-        />
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="mt-4 h-48 w-full" variant="rounded" />
+        </Card>
+        <Card>
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="mt-4 h-48 w-full" variant="rounded" />
+        </Card>
       </div>
     </div>
   );

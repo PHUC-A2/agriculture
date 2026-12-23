@@ -42,6 +42,23 @@ export function getErrorMessage(error: unknown, fallback: string = GENERIC_ERROR
   return fallback;
 }
 
+/** Bóc tách response theo quy ước `{ data }` / `{ error: { message, fields? } }`. */
+async function parseResponse<T>(response: Response): Promise<T> {
+  let payload: ApiSuccess<T> | ApiError | null = null;
+  try {
+    payload = (await response.json()) as ApiSuccess<T> | ApiError;
+  } catch {
+    payload = null;
+  }
+
+  if (!response.ok || payload === null || "error" in payload) {
+    const error = payload !== null && "error" in payload ? payload.error : undefined;
+    throw new ApiClientError(error?.message ?? GENERIC_ERROR_MESSAGE, response.status, error?.fields ?? []);
+  }
+
+  return payload.data;
+}
+
 export async function apiRequest<T>(url: string, options: ApiRequestOptions = {}): Promise<T> {
   const { method = "GET", body } = options;
 
@@ -57,17 +74,24 @@ export async function apiRequest<T>(url: string, options: ApiRequestOptions = {}
     throw new ApiClientError("Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.", 0);
   }
 
-  let payload: ApiSuccess<T> | ApiError | null = null;
+  return parseResponse<T>(response);
+}
+
+/**
+ * Gửi biểu mẫu kèm tệp (`multipart/form-data`) — dùng cho tải ảnh lên Cloudinary.
+ * KHÔNG tự đặt `Content-Type` để trình duyệt sinh boundary chính xác.
+ */
+export async function apiUpload<T>(
+  url: string,
+  formData: FormData,
+  method: "POST" | "PATCH" = "POST",
+): Promise<T> {
+  let response: Response;
   try {
-    payload = (await response.json()) as ApiSuccess<T> | ApiError;
+    response = await fetch(url, { method, credentials: "include", body: formData });
   } catch {
-    payload = null;
+    throw new ApiClientError("Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.", 0);
   }
 
-  if (!response.ok || payload === null || "error" in payload) {
-    const error = payload !== null && "error" in payload ? payload.error : undefined;
-    throw new ApiClientError(error?.message ?? GENERIC_ERROR_MESSAGE, response.status, error?.fields ?? []);
-  }
-
-  return payload.data;
+  return parseResponse<T>(response);
 }
