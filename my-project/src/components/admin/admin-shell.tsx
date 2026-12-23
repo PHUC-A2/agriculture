@@ -16,7 +16,7 @@ import {
 import { ADMIN_NAV } from "@/constants/navigation";
 import { ROUTES } from "@/constants/routes";
 import { cn } from "@/lib/utils";
-import { Drawer, Dropdown } from "@/components/ui";
+import { Avatar, Drawer, Dropdown } from "@/components/ui";
 import { useLogout } from "@/hooks";
 
 function findActiveSection(pathname: string) {
@@ -66,8 +66,16 @@ function AdminNavList({ collapsed, onNavigate }: AdminNavListProps) {
   );
 }
 
+export interface AdminShellUser {
+  name: string;
+  /** Ảnh đại diện quản trị viên; null thì hiển thị biểu tượng mặc định. */
+  avatarUrl?: string | null;
+}
+
 export interface AdminShellProps {
   children: ReactNode;
+  /** Quản trị viên đang đăng nhập, null thì dùng nhãn mặc định. */
+  user?: AdminShellUser | null;
 }
 
 /**
@@ -77,7 +85,7 @@ export interface AdminShellProps {
  * Khi thu gọn, logo ở đầu sidebar trở thành nút mở rộng — nút luôn nằm ở trên
  * cùng nên người dùng không phải cuộn xuống đáy mới mở lại được menu.
  */
-export function AdminShell({ children }: AdminShellProps) {
+export function AdminShell({ children, user = null }: AdminShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { logout } = useLogout();
@@ -157,8 +165,12 @@ export function AdminShell({ children }: AdminShellProps) {
             <Dropdown
               trigger={
                 <span className="inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-text-secondary transition-colors duration-150 hover:bg-surface-secondary hover:text-text-primary">
-                  <UserCircle className="h-5 w-5" aria-hidden="true" />
-                  <span className="hidden max-w-[10rem] truncate sm:block">Quản trị viên</span>
+                  {user?.avatarUrl ? (
+                    <Avatar src={user.avatarUrl} name={user.name} size="sm" />
+                  ) : (
+                    <UserCircle className="h-5 w-5" aria-hidden="true" />
+                  )}
+                  <span className="hidden max-w-[10rem] truncate sm:block">{user?.name ?? "Quản trị viên"}</span>
                   <ChevronDown className="h-4 w-4" aria-hidden="true" />
                 </span>
               }

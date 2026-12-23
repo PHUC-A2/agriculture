@@ -21,8 +21,8 @@ function toBoolean(value: unknown): unknown {
 const optionalText = (max: number, message: string) =>
   z.preprocess(emptyToUndefined, z.string().trim().max(max, message).optional());
 
-/** Ảnh cấu hình có thể là URL tuyệt đối hoặc đường dẫn vật lý `/uploads/...`. */
-const IMAGE_REF_PATTERN = /^(?:https?:\/\/\S+|\/uploads\/\S+)$/;
+/** Ảnh cấu hình có thể là URL tuyệt đối hoặc đường dẫn nội bộ (`/uploads/...`, `/images/...`). */
+const IMAGE_REF_PATTERN = /^(?:https?:\/\/\S+|\/\S+)$/;
 
 const optionalImageRef = (message: string) =>
   z.preprocess(

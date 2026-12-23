@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { AdminShell } from "@/components/admin";
+import { getCurrentSessionUser } from "@/lib/auth";
 
 /**
  * Khung layout khu vực quản trị ADMIN (`/admin/*`):
@@ -8,12 +9,23 @@ import { AdminShell } from "@/components/admin";
  * `AdminShell` là Client Component dùng `usePathname()` để tô sáng mục menu đang mở;
  * với các route động (`/admin/orders/[id]`, ...) hook này chỉ có giá trị lúc runtime nên
  * được bọc `<Suspense>` để phần khung trang vẫn prerender được (Cache Components).
+ * Hồ sơ quản trị viên đang đăng nhập (tên + ảnh đại diện) đọc từ phiên hiện tại.
  */
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <Suspense fallback={<AdminShellFallback />}>
-      <AdminShell>{children}</AdminShell>
+      <AdminShellWithUser>{children}</AdminShellWithUser>
     </Suspense>
+  );
+}
+
+async function AdminShellWithUser({ children }: { children: ReactNode }) {
+  const user = await getCurrentSessionUser();
+
+  return (
+    <AdminShell user={user ? { name: user.fullName, avatarUrl: user.avatarUrl } : null}>
+      {children}
+    </AdminShell>
   );
 }
 

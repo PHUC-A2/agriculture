@@ -91,7 +91,12 @@ export function Header({ siteName = "Nông sản địa phương", siteLogo = nu
 
         <nav aria-label="Điều hướng chính" className="hidden flex-1 justify-center gap-1 lg:flex">
           {PUBLIC_NAV.map((item) => (
-            <Link key={item.key} href={item.href} className={navItemClass(isNavActive(pathname, item.href))}>
+            <Link
+              key={item.key}
+              href={item.href}
+              className={cn(navItemClass(isNavActive(pathname, item.href)), "gap-1.5")}
+            >
+              <item.icon className="h-4 w-4" aria-hidden="true" />
               {item.label}
             </Link>
           ))}
