@@ -1,3 +1,4 @@
+import { CartAuthSync } from "@/components/cart";
 import { getCurrentSessionUser } from "@/lib/auth";
 import { getWebsiteSettings } from "@/services/catalog.service";
 import { Footer } from "./footer";
@@ -9,16 +10,22 @@ import { Header } from "./header";
  *
  * Đây là Server Component đọc dữ liệu chưa cache (DB + cookie) nên luôn được
  * bọc trong `<Suspense>` ở layout để không chặn prerender (Cache Components).
+ *
+ * `<CartAuthSync>` chuyển cờ đăng nhập này xuống `CartProvider` (T05.1): Khách không
+ * gọi `GET /api/cart` nên không còn response 401 trong Console.
  */
 export async function SiteHeader() {
   const [settings, user] = await Promise.all([getWebsiteSettings(), getCurrentSessionUser()]);
 
   return (
-    <Header
-      siteName={settings.siteName}
-      siteLogo={settings.siteLogo}
-      user={user ? { name: user.fullName, role: user.role } : null}
-    />
+    <>
+      <CartAuthSync isAuthenticated={user !== null} />
+      <Header
+        siteName={settings.siteName}
+        siteLogo={settings.siteLogo}
+        user={user ? { name: user.fullName, role: user.role } : null}
+      />
+    </>
   );
 }
 

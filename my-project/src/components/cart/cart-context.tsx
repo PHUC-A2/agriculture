@@ -26,8 +26,9 @@ import type { CartDto, CartItemDto } from "@/models/cart.model";
  * - Người dùng đã đăng nhập: giỏ đọc/ghi qua API `/api/cart*` (nguồn dữ liệu thật ở DB).
  * - Khách (chưa đăng nhập): giỏ lưu `localStorage`, hợp nhất khi đăng nhập.
  *
- * Cách xác định trạng thái đăng nhập: gọi `GET /api/cart`; nếu 401 thì chuyển sang chế
- * độ Khách. Nhờ vậy Provider hoạt động được ở cả Public Layout (giỏ) và User Layout.
+ * Trạng thái đăng nhập do MÁY CHỦ xác định (`getCurrentSessionUser` ở `SiteHeader`) và
+ * được chuyển xuống qua `<CartAuthSync>`. Nhờ vậy Khách KHÔNG gọi `GET /api/cart` nữa
+ * (tránh response 401 hiện trong Console) mà vẫn dùng giỏ `localStorage`.
  */
 
 export type AddCartItemPayload = {
@@ -40,6 +41,9 @@ export type AddCartItemPayload = {
   stockQuantity: number;
 };
 
+/** Trạng thái đăng nhập: `unknown` khi client chưa nhận được phiên từ máy chủ. */
+type AuthState = "unknown" | "authenticated" | "guest";
+
 export interface CartContextValue {
   cart: CartDto;
   /** Tổng số lượng sản phẩm (dùng cho badge trên header). */
@@ -47,6 +51,8 @@ export interface CartContextValue {
   isLoading: boolean;
   error: string | null;
   isAuthenticated: boolean;
+  /** Đồng bộ trạng thái đăng nhập từ phiên máy chủ — chỉ `<CartAuthSync>` gọi. */
+  syncAuth: (isAuthenticated: boolean) => void;
   addItem: (payload: AddCartItemPayload, quantity?: number) => Promise<void>;
   updateItem: (itemId: string, quantity: number) => Promise<void>;
   removeItem: (itemId: string) => Promise<void>;
@@ -73,30 +79,51 @@ export interface CartProviderProps {
 
 export function CartProvider({ children }: CartProviderProps) {
   const [cart, setCart] = useState<CartDto>(EMPTY_CART);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authState, setAuthState] = useState<AuthState>("unknown");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
+  const isAuthenticated = authState === "authenticated";
+
+  /** Nạp giỏ Khách từ `localStorage` (không gọi API nên không sinh log 401). */
+  const loadGuestCart = useCallback(() => {
+    setError(null);
+    setCart(buildCartFromItems(readGuestCart()));
+  }, []);
+
+  const syncAuth = useCallback(
+    (authenticated: boolean) => {
+      setAuthState(authenticated ? "authenticated" : "guest");
+      if (!authenticated) {
+        loadGuestCart();
+        setIsLoading(false);
+      }
+    },
+    [loadGuestCart],
+  );
+
   useEffect(() => {
+    // Chỉ người dùng đã đăng nhập mới gọi API; Khách nạp từ `localStorage` ở `syncAuth`.
+    if (authState !== "authenticated") return;
+
     let active = true;
 
     const load = async () => {
       try {
         const serverCart = await apiRequest<CartDto>(API_ROUTES.cart);
         if (!active) return;
-        setIsAuthenticated(true);
         setError(null);
         setCart(serverCart);
       } catch (err) {
         if (!active) return;
         if (err instanceof ApiClientError && err.status === 401) {
-          setIsAuthenticated(false);
-          setError(null);
-          setCart(buildCartFromItems(readGuestCart()));
-        } else {
-          setError(err instanceof ApiClientError ? err.message : "Không thể tải giỏ hàng.");
+          // Phiên đã hết hạn → hạ xuống chế độ Khách (giỏ `localStorage`).
+          setAuthState("guest");
+          loadGuestCart();
+          return;
         }
+        setError(err instanceof ApiClientError ? err.message : "Không thể tải giỏ hàng.");
       } finally {
         if (active) setIsLoading(false);
       }
@@ -106,7 +133,7 @@ export function CartProvider({ children }: CartProviderProps) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [authState, loadGuestCart]);
 
   const addItem = useCallback(
     async (payload: AddCartItemPayload, quantity = 1) => {
@@ -204,20 +231,23 @@ export function CartProvider({ children }: CartProviderProps) {
   );
 
   const refresh = useCallback(async () => {
+    if (authState === "guest") {
+      loadGuestCart();
+      return;
+    }
+
     try {
       const next = await apiRequest<CartDto>(API_ROUTES.cart);
-      setIsAuthenticated(true);
       setError(null);
       setCart(next);
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 401) {
-        setIsAuthenticated(false);
-        setCart(buildCartFromItems(readGuestCart()));
+        setAuthState("guest");
         return;
       }
       throw err;
     }
-  }, []);
+  }, [authState, loadGuestCart]);
 
   const openDrawer = useCallback(() => setDrawerOpen(true), []);
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
@@ -229,6 +259,7 @@ export function CartProvider({ children }: CartProviderProps) {
       isLoading,
       error,
       isAuthenticated,
+      syncAuth,
       addItem,
       updateItem,
       removeItem,
@@ -237,8 +268,29 @@ export function CartProvider({ children }: CartProviderProps) {
       openDrawer,
       closeDrawer,
     }),
-    [cart, isLoading, error, isAuthenticated, addItem, updateItem, removeItem, refresh, drawerOpen, openDrawer, closeDrawer],
+    [cart, isLoading, error, isAuthenticated, syncAuth, addItem, updateItem, removeItem, refresh, drawerOpen, openDrawer, closeDrawer],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+}
+
+export interface CartAuthSyncProps {
+  /** Trạng thái đăng nhập do máy chủ xác định (`getCurrentSessionUser`). */
+  isAuthenticated: boolean;
+}
+
+/**
+ * Cầu nối phiên máy chủ → `<CartProvider>`: không render gì, chỉ đồng bộ cờ đăng nhập.
+ *
+ * Đặt trong `SiteHeader` (đã bọc `<Suspense>`) nên không chặn prerender: phần khung trang
+ * vẫn tĩnh, chỉ `CartAuthSync` chạy sau khi máy chủ trả về phiên.
+ */
+export function CartAuthSync({ isAuthenticated }: CartAuthSyncProps) {
+  const { syncAuth } = useCart();
+
+  useEffect(() => {
+    syncAuth(isAuthenticated);
+  }, [isAuthenticated, syncAuth]);
+
+  return null;
 }
