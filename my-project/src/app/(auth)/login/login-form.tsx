@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Lock, Mail } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
+import { clearGuestCart, readGuestCart } from "@/lib/guest-cart";
 import { loginSchema } from "@/validators/auth.schema";
 import type { LoginResult } from "@/models/auth.model";
 import { Button, Checkbox, Input, useToast } from "@/components/ui";
@@ -14,6 +15,27 @@ import { Button, Checkbox, Input, useToast } from "@/components/ui";
 function safeNextPath(next: string | null): string | null {
   if (!next || !next.startsWith("/") || next.startsWith("//")) return null;
   return next;
+}
+
+/**
+ * T05.2 — Hợp nhất giỏ Khách (localStorage) vào giỏ Database sau khi đăng nhập.
+ * Server luôn kiểm tra lại sản phẩm/số lượng nên chỉ gửi `productId` + `quantity`.
+ * Nếu hợp nhất thất bại thì giữ lại giỏ Khách để người dùng không mất sản phẩm đã chọn.
+ */
+async function mergeGuestCart(): Promise<void> {
+  const guestItems = readGuestCart();
+  if (guestItems.length === 0) return;
+  try {
+    await apiRequest(API_ROUTES.cartMerge, {
+      method: "POST",
+      body: {
+        items: guestItems.map((item) => ({ productId: item.productId, quantity: item.quantity })),
+      },
+    });
+    clearGuestCart();
+  } catch {
+    // Không chặn luồng đăng nhập khi hợp nhất giỏ thất bại.
+  }
 }
 
 /** Biểu mẫu đăng nhập (UC03). Điều hướng theo vai trò do server trả về (`redirectTo`). */
@@ -49,6 +71,8 @@ export function LoginForm() {
         method: "POST",
         body: parsed.data,
       });
+
+      await mergeGuestCart();
 
       toast({
         variant: "success",

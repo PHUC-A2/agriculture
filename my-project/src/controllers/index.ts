@@ -10,3 +10,6 @@
  */
 export * from "./auth.controller";
 export * from "./catalog.controller";
+export * from "./cart.controller";
+export * from "./address.controller";
+export * from "./order.controller";

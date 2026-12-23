@@ -21,6 +21,21 @@ export function formatCurrency(value: number | bigint): string {
 }
 
 /**
+ * Định dạng ngày giờ theo chuẩn Việt Nam (dd/MM/yyyy HH:mm) cho giao diện.
+ */
+export function formatDateTime(value: string | number | Date): string {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
+/**
  * Chuẩn hóa chuỗi: trim + gộp khoảng trắng.
  */
 export function normalizeWhitespace(value: string): string {

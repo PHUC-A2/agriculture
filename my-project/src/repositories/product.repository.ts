@@ -1,4 +1,4 @@
-import type { Prisma } from "@/generated/prisma/client";
+import type { Prisma, Product } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { ProductSort } from "@/validators/catalog.schema";
 
@@ -43,6 +43,17 @@ export function findActiveProductBySlug(slug: string): Promise<ProductDetailReco
     where: { slug, status: "ACTIVE" },
     include: PRODUCT_DETAIL_INCLUDE,
   });
+}
+
+/** Lấy sản phẩm theo ID (dùng cho giỏ hàng/đặt hàng — không ràng buộc trạng thái). */
+export function findProductById(id: string): Promise<Product | null> {
+  return prisma.product.findUnique({ where: { id } });
+}
+
+/** Lấy nhiều sản phẩm theo danh sách ID (dùng khi hợp nhất giỏ Guest). */
+export function findProductsByIds(ids: string[]): Promise<Product[]> {
+  if (ids.length === 0) return Promise.resolve([]);
+  return prisma.product.findMany({ where: { id: { in: ids } } });
 }
 
 export type SearchProductsParams = {

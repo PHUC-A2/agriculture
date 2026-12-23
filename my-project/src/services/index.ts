@@ -8,3 +8,6 @@ export * from "./admin-bootstrap.service";
 export * from "./session.service";
 export * from "./auth.service";
 export * from "./catalog.service";
+export * from "./cart.service";
+export * from "./address.service";
+export * from "./order.service";

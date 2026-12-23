@@ -67,7 +67,20 @@ export function ProductCard({ product }: ProductCardProps) {
       </Link>
 
       <div className="px-3 pb-3">
-        <AddToCartButton productName={product.name} inStock={product.inStock} size="sm" fullWidth />
+        <AddToCartButton
+          product={{
+            id: product.id,
+            name: product.name,
+            slug: product.slug,
+            thumbnailUrl: product.thumbnailUrl,
+            unit: product.unit,
+            price: product.price,
+            stockQuantity: product.stockQuantity,
+            inStock: product.inStock,
+          }}
+          size="sm"
+          fullWidth
+        />
       </div>
     </Card>
   );

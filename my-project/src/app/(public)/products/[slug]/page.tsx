@@ -114,7 +114,20 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
             </div>
           </dl>
 
-          <AddToCartButton productName={product.name} inStock={product.inStock} size="lg" fullWidth />
+          <AddToCartButton
+            product={{
+              id: product.id,
+              name: product.name,
+              slug: product.slug,
+              thumbnailUrl: product.thumbnailUrl,
+              unit: product.unit,
+              price: product.price,
+              stockQuantity: product.stockQuantity,
+              inStock: product.inStock,
+            }}
+            size="lg"
+            fullWidth
+          />
 
           {!product.inStock && (
             <p className="text-xs text-text-tertiary">

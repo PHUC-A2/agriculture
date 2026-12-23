@@ -18,11 +18,11 @@ import { ROUTES } from "@/constants/routes";
  */
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
-const PROTECTED_API_PREFIXES = ["/api/admin", "/api/account"];
+const PROTECTED_API_PREFIXES = ["/api/admin", "/api/account", "/api/cart", "/api/orders"];
 
 /** matcher phải là hằng tĩnh để Next.js phân tích tại thời điểm build. */
 export const config = {
-  matcher: ["/admin/:path*", "/account/:path*", "/api/:path*"],
+  matcher: ["/admin/:path*", "/account/:path*", "/checkout", "/api/:path*"],
 };
 
 function jsonError(message: string, status: number): NextResponse {
@@ -57,6 +57,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const requiresAuth =
     requiresAdmin ||
     pathname.startsWith("/account") ||
+    pathname.startsWith("/checkout") ||
     PROTECTED_API_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 
   if (!requiresAuth) {

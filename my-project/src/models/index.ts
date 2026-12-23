@@ -6,3 +6,6 @@
  */
 export * from "./auth.model";
 export * from "./catalog.model";
+export * from "./cart.model";
+export * from "./address.model";
+export * from "./order.model";

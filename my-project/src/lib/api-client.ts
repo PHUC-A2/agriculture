@@ -35,6 +35,13 @@ export type ApiRequestOptions = {
 
 const GENERIC_ERROR_MESSAGE = "Đã xảy ra lỗi. Vui lòng thử lại sau.";
 
+/** Lấy thông báo lỗi tiếng Việt để hiển thị cho người dùng từ một lỗi bất kỳ. */
+export function getErrorMessage(error: unknown, fallback: string = GENERIC_ERROR_MESSAGE): string {
+  if (error instanceof ApiClientError) return error.message;
+  if (error instanceof Error && error.message) return error.message;
+  return fallback;
+}
+
 export async function apiRequest<T>(url: string, options: ApiRequestOptions = {}): Promise<T> {
   const { method = "GET", body } = options;
 

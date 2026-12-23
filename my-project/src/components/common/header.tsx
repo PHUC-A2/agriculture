@@ -18,6 +18,7 @@ import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { apiRequest } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { Drawer, Dropdown, SearchInput, useToast } from "@/components/ui";
+import { useCart } from "@/components/cart";
 
 export interface HeaderUser {
   name: string;
@@ -27,8 +28,6 @@ export interface HeaderUser {
 export interface HeaderProps {
   /** Tên hiển thị của website (lấy từ website_settings). */
   siteName?: string;
-  /** Số lượng sản phẩm trong giỏ hàng để hiển thị badge. */
-  cartCount?: number;
   /** Người dùng đang đăng nhập, null nếu là khách. */
   user?: HeaderUser | null;
 }
@@ -51,10 +50,11 @@ function navItemClass(active: boolean): string {
 }
 
 /** Header công khai: logo trái, nav giữa, tìm kiếm + giỏ hàng + tài khoản phải. */
-export function Header({ siteName = "Nông sản địa phương", cartCount = 0, user = null }: HeaderProps) {
+export function Header({ siteName = "Nông sản địa phương", user = null }: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { toast } = useToast();
+  const { itemCount, openDrawer } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [keyword, setKeyword] = useState("");
 
@@ -119,18 +119,19 @@ export function Header({ siteName = "Nông sản địa phương", cartCount = 0
             />
           </div>
 
-          <Link
-            href={ROUTES.public.cart}
-            aria-label={cartCount > 0 ? `Giỏ hàng, ${cartCount} sản phẩm` : "Giỏ hàng"}
+          <button
+            type="button"
+            onClick={openDrawer}
+            aria-label={itemCount > 0 ? `Giỏ hàng, ${itemCount} sản phẩm` : "Giỏ hàng"}
             className="relative inline-flex h-10 w-10 items-center justify-center rounded-md text-text-secondary transition-colors duration-150 hover:bg-surface-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           >
             <ShoppingCart className="h-5 w-5" aria-hidden="true" />
-            {cartCount > 0 && (
+            {itemCount > 0 && (
               <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary-600 px-1 text-[11px] font-semibold leading-none text-white">
-                {cartCount > 99 ? "99+" : cartCount}
+                {itemCount > 99 ? "99+" : itemCount}
               </span>
             )}
-          </Link>
+          </button>
 
           {user ? (
             <Dropdown

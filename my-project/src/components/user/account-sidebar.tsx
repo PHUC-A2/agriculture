@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
@@ -18,6 +18,23 @@ function isNavActive(pathname: string, href: string): boolean {
 
 export interface UserNavProps {
   onNavigate?: () => void;
+}
+
+/**
+ * Khung xương điều hướng giữ nguyên bố cục của `UserNav`.
+ *
+ * `UserNav` đọc `usePathname()`; với Cache Components, các route có dynamic params
+ * (ví dụ `/account/orders/[id]`) chưa biết pathname lúc prerender nên hook sẽ suspend.
+ * Fallback này giữ chỗ để phần khung trang vẫn prerender được và không gây nhảy layout.
+ */
+function UserNavFallback() {
+  return (
+    <div aria-hidden="true" className="flex flex-col gap-1">
+      {USER_NAV.map((item) => (
+        <div key={item.key} className="h-11 rounded-md bg-surface-secondary" />
+      ))}
+    </div>
+  );
 }
 
 /** Danh sách điều hướng khu vực tài khoản USER. */
@@ -69,7 +86,9 @@ export function AccountSidebar({ children }: AccountSidebarProps) {
     <div className="mx-auto flex w-full max-w-page flex-1 items-start gap-8 px-4 py-8">
       <aside className="hidden w-[248px] shrink-0 lg:block">
         <div className="sticky top-[86px] rounded-lg border border-border bg-surface p-3 shadow-card">
-          <UserNav />
+          <Suspense fallback={<UserNavFallback />}>
+            <UserNav />
+          </Suspense>
         </div>
       </aside>
 
@@ -86,7 +105,9 @@ export function AccountSidebar({ children }: AccountSidebarProps) {
       </div>
 
       <Drawer open={navOpen} onClose={() => setNavOpen(false)} side="left" title="Tài khoản" width="sm">
-        <UserNav onNavigate={() => setNavOpen(false)} />
+        <Suspense fallback={<UserNavFallback />}>
+          <UserNav onNavigate={() => setNavOpen(false)} />
+        </Suspense>
       </Drawer>
     </div>
   );

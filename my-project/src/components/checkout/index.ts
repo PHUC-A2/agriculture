@@ -1,4 +1,5 @@
 /**
- * Component nghiệp vụ thanh toán/đặt hàng (CheckoutForm, PaymentMethodSelect...) — bổ sung ở T05/T06.
+ * Component nghiệp vụ thanh toán/đặt hàng (T05.4 + T06.1/T06.2 — UC12–UC14).
  */
-export {};
+export * from "./checkout-view";
+export * from "./payment-qr-card";
