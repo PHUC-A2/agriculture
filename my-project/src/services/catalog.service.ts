@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { ServiceError } from "@/lib/service-error";
 import type {
   CategoryDto,
@@ -111,6 +112,9 @@ function buildPagination(page: number, pageSize: number, totalItems: number): Pa
 
 /** T04.4 — Thông tin website công khai (header/footer/about/contact). */
 export async function getWebsiteSettings(): Promise<WebsiteSettingsDto> {
+  // Driver `mariadb` đọc giá trị không ổn định (Date.now) bên trong; `io()` buộc code sau
+  // chạy ở thời điểm request thay vì lúc prerender (Cache Components).
+  await io();
   const rows = await listWebsiteSettings();
   const map = new Map(rows.map((row) => [row.settingKey, row.settingValue]));
 
@@ -132,6 +136,7 @@ export async function getWebsiteSettings(): Promise<WebsiteSettingsDto> {
 
 /** T04.1 — Dữ liệu trang chủ: cấu hình + danh mục nổi bật + sản phẩm nổi bật/mới nhất. */
 export async function getHomeData(): Promise<HomeDataDto> {
+  await io();
   const [settings, featuredCategories, featuredProducts, latestProducts] = await Promise.all([
     getWebsiteSettings(),
     listFeaturedCategories(HOME_FEATURED_CATEGORY_LIMIT),
@@ -149,6 +154,7 @@ export async function getHomeData(): Promise<HomeDataDto> {
 
 /** T04.2 — Danh sách danh mục đang hoạt động kèm số sản phẩm. */
 export async function listPublicCategories(): Promise<CategoryDto[]> {
+  await io();
   const [categories, counts] = await Promise.all([listActiveCategories(), countActiveProductsByCategory()]);
   return categories.map((category) => toCategoryDto(category, counts.get(category.id) ?? 0));
 }
@@ -157,6 +163,7 @@ export async function listPublicCategories(): Promise<CategoryDto[]> {
 export async function listPublicProducts(
   query: ProductListQueryInput,
 ): Promise<Paginated<ProductSummaryDto>> {
+  await io();
   const { minPrice, maxPrice } = normalizePriceRange(query);
 
   let categoryId: string | undefined;
@@ -188,6 +195,7 @@ export async function getCategoryDetail(
   page: number,
   pageSize: number,
 ): Promise<{ category: CategoryDto; products: Paginated<ProductSummaryDto> }> {
+  await io();
   const category = await findActiveCategoryBySlug(slug);
   if (!category) {
     throw new ServiceError("Không tìm thấy danh mục yêu cầu.", 404);
@@ -208,6 +216,7 @@ export async function getCategoryDetail(
 
 /** T04.3 — Chi tiết sản phẩm đang kinh doanh (404 khi không tồn tại/ngừng kinh doanh). */
 export async function getPublicProductDetail(slug: string): Promise<ProductDetailDto> {
+  await io();
   const product = await findActiveProductBySlug(slug);
   if (!product) {
     throw new ServiceError("Không tìm thấy sản phẩm yêu cầu.", 404);

@@ -1,4 +1,5 @@
 import type { NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
 import { apiErrors, errorResponse } from "@/lib/api-response";
 import { isServiceError } from "@/lib/service-error";
 
@@ -13,6 +14,9 @@ export async function handleController(
   try {
     return await handler();
   } catch (error) {
+    // Lỗi nội bộ của Next.js (prerender bailout, redirect, notFound...) phải được ném lại
+    // để framework tự xử lý, không được biến thành 500.
+    unstable_rethrow(error);
     if (isServiceError(error)) {
       return errorResponse(error.message, error.status, error.fields);
     }
