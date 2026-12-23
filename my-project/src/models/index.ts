@@ -11,3 +11,4 @@ export * from "./address.model";
 export * from "./order.model";
 export * from "./account.model";
 export * from "./admin.model";
+export * from "./about.model";

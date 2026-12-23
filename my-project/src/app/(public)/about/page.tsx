@@ -3,13 +3,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Leaf, Mail, MapPin, Phone, ShieldCheck, Sparkles, Sprout, Truck } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
+import { isRichTextEmpty, sanitizeRichTextHtml } from "@/lib/sanitize-html";
+import { getPublicAboutPage } from "@/services/about.service";
 import { getWebsiteSettings } from "@/services/catalog.service";
 import { EmptyState, Skeleton, SkeletonText } from "@/components/ui";
+import { ProductImage } from "@/components/products";
 
-export const metadata: Metadata = {
-  title: "Giới thiệu",
-  description: "Tìm hiểu về nông sản địa phương — hành trình từ vùng trồng đến bàn ăn của bạn.",
-};
+const FALLBACK_TITLE = "Giới thiệu";
+
+/** T11.4 — SEO lấy từ `meta_title`/`meta_description` của bảng `about_pages`. */
+export async function generateMetadata(): Promise<Metadata> {
+  "use cache";
+  const page = await getPublicAboutPage();
+
+  return {
+    title: page.metaTitle?.trim() || page.title?.trim() || FALLBACK_TITLE,
+    description: page.metaDescription?.trim() || undefined,
+  };
+}
 
 const FEATURES = [
   {
@@ -38,7 +49,7 @@ const FEATURES = [
   },
 ];
 
-/** T04.4 — Trang giới thiệu (nội dung từ `website_settings.about_content`). */
+/** T11.4 — Trang giới thiệu (nội dung có cấu trúc từ `about_pages`). */
 export default function AboutPage() {
   return (
     <Suspense fallback={<AboutSkeleton />}>
@@ -48,22 +59,42 @@ export default function AboutPage() {
 }
 
 async function AboutContent() {
-  const { siteName, aboutContent, contactPhone, contactEmail, contactAddress } = await getWebsiteSettings();
+  const [page, settings] = await Promise.all([getPublicAboutPage(), getWebsiteSettings()]);
+  const { siteName, contactPhone, contactEmail, contactAddress } = settings;
   const hasContact = Boolean(contactPhone || contactEmail || contactAddress);
+
+  // Làm sạch lần nữa ở khâu render phía server trước khi đưa vào DOM (BR-19).
+  const content = sanitizeRichTextHtml(page.content);
+  const title = page.title.trim() || FALLBACK_TITLE;
 
   return (
     <div className="mx-auto w-full max-w-page px-4 py-12">
       <div className="mx-auto max-w-3xl">
         <h1 className="flex items-center gap-2 text-3xl font-bold text-text-primary">
           <Sparkles className="h-6 w-6 shrink-0 text-primary-600" aria-hidden="true" />
-          Giới thiệu
+          {title}
         </h1>
         <p className="mt-2 text-sm text-text-tertiary">{siteName}</p>
 
-        {aboutContent ? (
-          <div className="mt-6 whitespace-pre-line text-sm leading-relaxed text-text-secondary">
-            {aboutContent}
-          </div>
+        {page.published ? (
+          <>
+            {page.thumbnail && (
+              <div className="mt-6 overflow-hidden rounded-lg border border-border bg-surface shadow-card">
+                <ProductImage
+                  src={page.thumbnail}
+                  alt={title}
+                  className="aspect-[16/9] w-full object-cover"
+                />
+              </div>
+            )}
+            {!isRichTextEmpty(content) && (
+              <div
+                className="rich-text mt-6"
+                // Nội dung đã được làm sạch ở cả Service và khâu render (BR-19).
+                dangerouslySetInnerHTML={{ __html: content }}
+              />
+            )}
+          </>
         ) : (
           <div className="mt-6 rounded-lg border border-border bg-surface shadow-card">
             <EmptyState

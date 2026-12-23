@@ -16,3 +16,4 @@ export * from "./order.repository";
 export * from "./payment-setting.repository";
 export * from "./inventory.repository";
 export * from "./dashboard.repository";
+export * from "./about-page.repository";

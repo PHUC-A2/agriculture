@@ -19,3 +19,4 @@ export * from "./product.schema";
 export * from "./inventory.schema";
 export * from "./admin-order.schema";
 export * from "./admin-setting.schema";
+export * from "./about.schema";

@@ -22,3 +22,4 @@ export * from "./admin-order.controller";
 export * from "./admin-payment.controller";
 export * from "./admin-customer.controller";
 export * from "./admin-setting.controller";
+export * from "./about.controller";

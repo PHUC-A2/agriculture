@@ -21,3 +21,4 @@ export * from "./admin-order.service";
 export * from "./admin-payment.service";
 export * from "./admin-customer.service";
 export * from "./admin-setting.service";
+export * from "./about.service";

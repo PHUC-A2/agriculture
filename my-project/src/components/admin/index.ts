@@ -17,3 +17,4 @@ export * from "./customer-detail-admin";
 export * from "./admin-settings-nav";
 export * from "./website-settings-form";
 export * from "./payment-settings-form";
+export * from "./about-editor";

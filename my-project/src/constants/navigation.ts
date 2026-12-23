@@ -47,5 +47,6 @@ export const ADMIN_NAV: NavItem[] = [
   { key: "orders", label: "Đơn hàng", href: ROUTES.admin.orders, icon: ClipboardList },
   { key: "payments", label: "Thanh toán", href: ROUTES.admin.payments, icon: CreditCard },
   { key: "users", label: "Khách hàng", href: ROUTES.admin.users, icon: Users },
+  { key: "about", label: "Trang Giới thiệu", href: ROUTES.admin.about, icon: Sparkles },
   { key: "settings", label: "Cài đặt", href: ROUTES.admin.settings, icon: Settings },
 ];

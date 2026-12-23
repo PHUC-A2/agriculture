@@ -524,3 +524,21 @@ model SystemLog {
   @@index([createdAt])
   @@map("system_logs")
 }
+
+// ---------------------------------------------------------------------------
+// 21. about_pages (T11 — trang Giới thiệu, CHỈ MỘT bản ghi duy nhất)
+// ---------------------------------------------------------------------------
+
+model AboutPage {
+  id              BigInt   @id @default(autoincrement())
+  title           String   @db.VarChar(255)
+  thumbnail       String?  @db.VarChar(500)
+  content         String?  @db.LongText
+  status          String   @default("DRAFT") @db.VarChar(20)
+  metaTitle       String?  @map("meta_title") @db.VarChar(255)
+  metaDescription String?  @map("meta_description") @db.Text
+  createdAt       DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+
+  @@map("about_pages")
+}
