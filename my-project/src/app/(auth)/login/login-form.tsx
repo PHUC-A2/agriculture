@@ -9,7 +9,7 @@ import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { clearGuestCart, readGuestCart } from "@/lib/guest-cart";
 import { loginSchema } from "@/validators/auth.schema";
 import type { LoginResult } from "@/models/auth.model";
-import { Button, Checkbox, Input, useToast } from "@/components/ui";
+import { Button, Checkbox, Input, PasswordInput, useToast } from "@/components/ui";
 
 /** Chỉ chấp nhận đường dẫn nội bộ (bắt đầu bằng "/" và không phải "//") để tránh open redirect. */
 function safeNextPath(next: string | null): string | null {
@@ -114,9 +114,8 @@ export function LoginForm() {
           autoComplete="email"
           leftIcon={<Mail className="h-4 w-4" aria-hidden="true" />}
         />
-        <Input
+        <PasswordInput
           label="Mật khẩu"
-          type="password"
           required
           value={password}
           onChange={(event) => setPassword(event.target.value)}

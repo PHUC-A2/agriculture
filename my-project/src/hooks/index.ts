@@ -1,4 +1,4 @@
 /**
- * React hooks dùng chung cho phía client (debounce, media query, toast...).
+ * React hooks dùng chung cho phía client (đăng xuất, debounce, media query...).
  */
-export {};
+export * from "./use-logout";

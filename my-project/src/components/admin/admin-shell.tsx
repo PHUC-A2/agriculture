@@ -8,7 +8,6 @@ import {
   Leaf,
   LogOut,
   Menu,
-  PanelLeft,
   PanelLeftClose,
   Settings,
   UserCircle,
@@ -17,6 +16,7 @@ import { ADMIN_NAV } from "@/constants/navigation";
 import { ROUTES } from "@/constants/routes";
 import { cn } from "@/lib/utils";
 import { Drawer, Dropdown } from "@/components/ui";
+import { useLogout } from "@/hooks";
 
 function findActiveSection(pathname: string) {
   return ADMIN_NAV.find(
@@ -72,10 +72,14 @@ export interface AdminShellProps {
 /**
  * Khung giao diện quản trị: sidebar 248px (thu gọn 72px) trên desktop,
  * Drawer trên mobile; kèm thanh tiêu đề và khu vực nội dung.
+ *
+ * Khi thu gọn, logo ở đầu sidebar trở thành nút mở rộng — nút luôn nằm ở trên
+ * cùng nên người dùng không phải cuộn xuống đáy mới mở lại được menu.
  */
 export function AdminShell({ children }: AdminShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { logout } = useLogout();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -95,43 +99,42 @@ export function AdminShell({ children }: AdminShellProps) {
             collapsed && "justify-center px-0",
           )}
         >
-          <Link
-            href={ROUTES.admin.dashboard}
-            className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-600 text-white">
-              <Leaf className="h-5 w-5" aria-hidden="true" />
-            </span>
-            {!collapsed && <span className="truncate text-sm font-semibold text-text-primary">Quản trị</span>}
-          </Link>
-          {!collapsed && (
+          {collapsed ? (
             <button
               type="button"
-              onClick={() => setCollapsed(true)}
-              aria-label="Thu gọn menu"
-              className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-md text-text-tertiary transition-colors duration-150 hover:bg-surface-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              onClick={() => setCollapsed(false)}
+              aria-label="Mở rộng menu"
+              title="Mở rộng menu"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-600 text-white transition-opacity duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
             >
-              <PanelLeftClose className="h-[18px] w-[18px]" aria-hidden="true" />
+              <Leaf className="h-5 w-5" aria-hidden="true" />
             </button>
+          ) : (
+            <>
+              <Link
+                href={ROUTES.admin.dashboard}
+                className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-600 text-white">
+                  <Leaf className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="truncate text-sm font-semibold text-text-primary">Quản trị</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setCollapsed(true)}
+                aria-label="Thu gọn menu"
+                className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-md text-text-tertiary transition-colors duration-150 hover:bg-surface-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              >
+                <PanelLeftClose className="h-[18px] w-[18px]" aria-hidden="true" />
+              </button>
+            </>
           )}
         </div>
 
         <div className="flex-1 overflow-y-auto p-2">
           <AdminNavList collapsed={collapsed} />
         </div>
-
-        {collapsed && (
-          <div className="border-t border-border p-2">
-            <button
-              type="button"
-              onClick={() => setCollapsed(false)}
-              aria-label="Mở rộng menu"
-              className="flex h-11 w-full items-center justify-center rounded-md text-text-tertiary transition-colors duration-150 hover:bg-surface-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-            >
-              <PanelLeft className="h-[18px] w-[18px]" aria-hidden="true" />
-            </button>
-          </div>
-        )}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -170,7 +173,7 @@ export function AdminShell({ children }: AdminShellProps) {
                   label: "Đăng xuất",
                   icon: <LogOut className="h-4 w-4" aria-hidden="true" />,
                   danger: true,
-                  onSelect: () => router.push(ROUTES.auth.login),
+                  onSelect: () => void logout(),
                 },
               ]}
             />

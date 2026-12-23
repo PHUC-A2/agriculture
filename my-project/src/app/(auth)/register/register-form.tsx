@@ -8,7 +8,7 @@ import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { registerSchema } from "@/validators/auth.schema";
 import type { RegisterResult } from "@/models/auth.model";
-import { Button, Input, useToast } from "@/components/ui";
+import { Button, Input, PasswordInput, useToast } from "@/components/ui";
 
 type FormValues = {
   fullName: string;
@@ -132,9 +132,8 @@ export function RegisterForm() {
           inputMode="tel"
           leftIcon={<Phone className="h-4 w-4" aria-hidden="true" />}
         />
-        <Input
+        <PasswordInput
           label="Mật khẩu"
-          type="password"
           required
           value={values.password}
           onChange={(event) => update("password", event.target.value)}
@@ -142,9 +141,8 @@ export function RegisterForm() {
           placeholder="Tối thiểu 8 ký tự, gồm chữ và số"
           autoComplete="new-password"
         />
-        <Input
+        <PasswordInput
           label="Xác nhận mật khẩu"
-          type="password"
           required
           value={values.confirmPassword}
           onChange={(event) => update("confirmPassword", event.target.value)}

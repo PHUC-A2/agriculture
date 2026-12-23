@@ -13,6 +13,7 @@ export * from "./empty-state";
 export * from "./input";
 export * from "./modal";
 export * from "./pagination";
+export * from "./password-input";
 export * from "./radio";
 export * from "./search-input";
 export * from "./select";

@@ -14,11 +14,11 @@ import {
   UserPlus,
 } from "lucide-react";
 import { PUBLIC_NAV } from "@/constants/navigation";
-import { API_ROUTES, ROUTES } from "@/constants/routes";
-import { apiRequest } from "@/lib/api-client";
+import { ROUTES } from "@/constants/routes";
 import { cn } from "@/lib/utils";
-import { Drawer, Dropdown, SearchInput, useToast } from "@/components/ui";
+import { Drawer, Dropdown, SearchInput } from "@/components/ui";
 import { useCart } from "@/components/cart";
+import { useLogout } from "@/hooks";
 
 export interface HeaderUser {
   name: string;
@@ -53,21 +53,14 @@ function navItemClass(active: boolean): string {
 export function Header({ siteName = "Nông sản địa phương", user = null }: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { toast } = useToast();
   const { itemCount, openDrawer } = useCart();
+  const { logout } = useLogout();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [keyword, setKeyword] = useState("");
 
-  const handleLogout = async () => {
-    try {
-      await apiRequest(API_ROUTES.auth.logout, { method: "POST" });
-    } catch {
-      // Dù máy chủ phản hồi lỗi, cookie phía client vẫn nên được xóa bằng điều hướng lại.
-    }
+  const handleLogout = () => {
     setMobileOpen(false);
-    toast({ variant: "success", title: "Đã đăng xuất", description: "Hẹn gặp lại bạn!" });
-    router.push(ROUTES.auth.login);
-    router.refresh();
+    void logout();
   };
 
   const submitSearch = () => {

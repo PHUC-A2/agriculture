@@ -6,7 +6,7 @@ import { KeyRound } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { changePasswordSchema } from "@/validators/auth.schema";
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, useToast } from "@/components/ui";
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, PasswordInput, useToast } from "@/components/ui";
 
 /**
  * Biểu mẫu đổi mật khẩu khi đang đăng nhập (UC06).
@@ -65,9 +65,8 @@ export function ChangePasswordForm() {
       </CardHeader>
       <CardContent>
         <form className="max-w-md space-y-4" onSubmit={handleSubmit} noValidate>
-          <Input
+          <PasswordInput
             label="Mật khẩu hiện tại"
-            type="password"
             required
             value={currentPassword}
             onChange={(event) => setCurrentPassword(event.target.value)}
@@ -75,9 +74,8 @@ export function ChangePasswordForm() {
             leftIcon={<KeyRound className="h-4 w-4" aria-hidden="true" />}
             autoComplete="current-password"
           />
-          <Input
+          <PasswordInput
             label="Mật khẩu mới"
-            type="password"
             required
             value={newPassword}
             onChange={(event) => setNewPassword(event.target.value)}
@@ -85,9 +83,8 @@ export function ChangePasswordForm() {
             hint="Tối thiểu 8 ký tự, gồm chữ và số."
             autoComplete="new-password"
           />
-          <Input
+          <PasswordInput
             label="Xác nhận mật khẩu mới"
-            type="password"
             required
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
