@@ -205,8 +205,15 @@ export function countOrderItemsByProduct(productId: string): Promise<number> {
   return prisma.orderItem.count({ where: { productId } });
 }
 
-export function deleteProduct(id: string): Promise<Product> {
-  return prisma.product.delete({ where: { id } });
+/**
+ * Xóa cứng sản phẩm cùng toàn bộ ảnh của nó trong một giao dịch.
+ * Phải xóa `product_images` trước vì khóa ngoại `product_images.product_id` là `ON DELETE RESTRICT`.
+ */
+export async function deleteProductWithImages(id: string): Promise<void> {
+  await prisma.$transaction([
+    prisma.productImage.deleteMany({ where: { productId: id } }),
+    prisma.product.delete({ where: { id } }),
+  ]);
 }
 
 /** Thêm nhiều ảnh cho sản phẩm, đánh số thứ tự nối tiếp từ `startOrder`. */

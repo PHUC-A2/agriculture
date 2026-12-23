@@ -14,7 +14,7 @@ const m = vi.hoisted(() => ({
     setCategoryActive: vi.fn(),
   },
   systemLogRepo: { createSystemLog: vi.fn() },
-  media: { uploadImageFile: vi.fn() },
+  media: { uploadImageFile: vi.fn(), deleteImageFile: vi.fn() },
 }));
 
 vi.mock("@/repositories/category.repository", () => m.categoryRepo);
@@ -52,7 +52,8 @@ beforeEach(() => {
   m.categoryRepo.createCategory.mockResolvedValue(category());
   m.categoryRepo.updateCategory.mockResolvedValue(category());
   m.categoryRepo.countProductsByCategory.mockResolvedValue(0);
-  m.media.uploadImageFile.mockResolvedValue("https://cdn/category.png");
+  m.media.uploadImageFile.mockResolvedValue("/uploads/categories/new-category.png");
+  m.media.deleteImageFile.mockResolvedValue(undefined);
 });
 
 describe("listAdminCategories", () => {
@@ -111,16 +112,19 @@ describe("createAdminCategory", () => {
     ).rejects.toMatchObject({ status: 409, fields: [{ field: "slug" }] });
   });
 
-  it("tải ảnh lên Cloudinary khi có tệp ảnh", async () => {
+  it("lưu ảnh xuống đĩa và gán URL khi có tệp ảnh", async () => {
     await createAdminCategory(
       ADMIN_ID,
       { name: "Rau củ" },
       { buffer: Buffer.from("x"), mimeType: "image/png", size: 100 },
     );
 
-    expect(m.media.uploadImageFile).toHaveBeenCalled();
+    expect(m.media.uploadImageFile).toHaveBeenCalledWith(
+      expect.objectContaining({ mimeType: "image/png" }),
+      "categories",
+    );
     expect(m.categoryRepo.createCategory).toHaveBeenCalledWith(
-      expect.objectContaining({ imageUrl: "https://cdn/category.png" }),
+      expect.objectContaining({ imageUrl: "/uploads/categories/new-category.png" }),
     );
   });
 });
@@ -154,6 +158,27 @@ describe("updateAdminCategory", () => {
       expect.objectContaining({ action: "UPDATE_CATEGORY" }),
     );
   });
+
+  it("xóa tệp ảnh cũ trên đĩa khi thay bằng ảnh mới", async () => {
+    m.categoryRepo.findCategoryById.mockResolvedValue(
+      category({ imageUrl: "/uploads/categories/old-category.png" }),
+    );
+
+    await updateAdminCategory(
+      ADMIN_ID,
+      "cat-1",
+      { name: "Rau củ" },
+      { buffer: Buffer.from("x"), mimeType: "image/png", size: 100 },
+    );
+
+    expect(m.media.deleteImageFile).toHaveBeenCalledWith("/uploads/categories/old-category.png");
+  });
+
+  it("không xóa tệp khi ảnh không thay đổi", async () => {
+    await updateAdminCategory(ADMIN_ID, "cat-1", { name: "Rau củ" });
+
+    expect(m.media.deleteImageFile).not.toHaveBeenCalled();
+  });
 });
 
 describe("deleteAdminCategory", () => {
@@ -175,11 +200,15 @@ describe("deleteAdminCategory", () => {
 
   it("xóa cứng khi danh mục không còn sản phẩm", async () => {
     m.categoryRepo.countProductsByCategory.mockResolvedValue(0);
+    m.categoryRepo.findCategoryById.mockResolvedValue(
+      category({ imageUrl: "/uploads/categories/old-category.png" }),
+    );
 
     const result = await deleteAdminCategory(ADMIN_ID, "cat-1");
 
     expect(result).toEqual({ deactivated: false });
     expect(m.categoryRepo.deleteCategory).toHaveBeenCalledWith("cat-1");
     expect(m.categoryRepo.setCategoryActive).not.toHaveBeenCalled();
+    expect(m.media.deleteImageFile).toHaveBeenCalledWith("/uploads/categories/old-category.png");
   });
 });

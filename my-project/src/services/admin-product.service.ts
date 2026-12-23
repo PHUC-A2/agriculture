@@ -14,8 +14,8 @@ import {
   countProductImages,
   createProduct,
   createProductImages,
-  deleteProduct,
   deleteProductImage,
+  deleteProductWithImages,
   findAdminProductById,
   findProductBySlugAnyStatus,
   findProductImageById,
@@ -28,6 +28,7 @@ import {
 import { countOrderItemsByProduct } from "@/repositories/product.repository";
 import { createSystemLog } from "@/repositories/system-log.repository";
 import {
+  deleteImageFile,
   uploadImageFile,
   uploadImageFiles,
   type ImageUploadInput,
@@ -39,6 +40,7 @@ import type { ProductInput, ProductListQueryInput } from "@/validators/product.s
  * - Giá > 0, tồn kho không âm, slug duy nhất (sinh an toàn khi bỏ trống).
  * - Mọi thay đổi tồn kho đều ghi `inventory_histories`.
  * - Sản phẩm đã phát sinh giao dịch thì không xóa cứng → chuyển `status = INACTIVE`.
+ * - Ảnh lưu vật lý trong `public/uploads/products`; xóa/thay ảnh phải dọn cả tệp trên đĩa.
  */
 
 const PRODUCT_IMAGE_FOLDER = "products";
@@ -261,6 +263,11 @@ export async function updateAdminProduct(
     status: input.status ?? existing.status,
   });
 
+  // Ảnh đại diện cũ bị thay thế ⇒ xóa tệp vật lý.
+  if (thumbnailUrl !== existing.thumbnailUrl) {
+    await deleteImageFile(existing.thumbnailUrl);
+  }
+
   const delta = input.stockQuantity - existing.stockQuantity;
   if (delta !== 0) {
     await adjustInventoryTransaction({
@@ -310,7 +317,14 @@ export async function deleteAdminProduct(
     return { deactivated: true };
   }
 
-  await deleteProduct(id);
+  await deleteProductWithImages(id);
+
+  // Xóa cứng sản phẩm ⇒ dọn toàn bộ tệp ảnh vật lý (ảnh đại diện + bộ ảnh).
+  const imageUrls = [existing.thumbnailUrl, ...existing.images.map((image) => image.imageUrl)];
+  for (const imageUrl of imageUrls) {
+    await deleteImageFile(imageUrl);
+  }
+
   await createSystemLog({
     userId: adminId,
     action: "DELETE_PRODUCT",
@@ -364,6 +378,8 @@ export async function deleteAdminProductImage(
   }
 
   await deleteProductImage(imageId);
+  // Xóa ảnh khỏi CSDL ⇒ xóa luôn tệp vật lý tương ứng.
+  await deleteImageFile(image.imageUrl);
   await createSystemLog({
     userId: adminId,
     action: "DELETE_PRODUCT_IMAGE",

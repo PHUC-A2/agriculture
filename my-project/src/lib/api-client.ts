@@ -78,7 +78,7 @@ export async function apiRequest<T>(url: string, options: ApiRequestOptions = {}
 }
 
 /**
- * Gửi biểu mẫu kèm tệp (`multipart/form-data`) — dùng cho tải ảnh lên Cloudinary.
+ * Gửi biểu mẫu kèm tệp (`multipart/form-data`) — dùng cho tải ảnh lên.
  * KHÔNG tự đặt `Content-Type` để trình duyệt sinh boundary chính xác.
  */
 export async function apiUpload<T>(

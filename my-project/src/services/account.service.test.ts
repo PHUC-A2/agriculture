@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-/** Unit test cho Account Service (T07 — UC16, UC17) — mock Repository/Cloudinary, không kết nối MySQL. */
+/** Unit test cho Account Service (T07 — UC16, UC17) — mock Repository/lưu ảnh, không kết nối MySQL. */
 const m = vi.hoisted(() => ({
   userRepo: {
     findUserById: vi.fn(),
@@ -10,14 +10,14 @@ const m = vi.hoisted(() => ({
   sessionRepo: { listActiveSessionsByUser: vi.fn() },
   orderRepo: { countOrdersByStatusForUser: vi.fn() },
   orderService: { listOrders: vi.fn() },
-  cloudinary: { isCloudinaryConfigured: vi.fn(), uploadImage: vi.fn() },
+  storage: { saveImage: vi.fn(), deleteStoredImage: vi.fn() },
 }));
 
 vi.mock("@/repositories/user.repository", () => m.userRepo);
 vi.mock("@/repositories/session.repository", () => m.sessionRepo);
 vi.mock("@/repositories/order.repository", () => m.orderRepo);
 vi.mock("@/services/order.service", () => m.orderService);
-vi.mock("@/lib/cloudinary", () => m.cloudinary);
+vi.mock("@/lib/image-storage", () => m.storage);
 
 import { getAccountOverview, listAccountSessions, updateProfile } from "@/services/account.service";
 import type { UpdateProfileInput } from "@/validators/account.schema";
@@ -66,8 +66,8 @@ beforeEach(() => {
     items: [],
     pagination: { page: 1, pageSize: 5, totalItems: 0, totalPages: 0 },
   });
-  m.cloudinary.isCloudinaryConfigured.mockReturnValue(true);
-  m.cloudinary.uploadImage.mockResolvedValue({ url: "https://cdn/avatar.png", publicId: "avatar" });
+  m.storage.saveImage.mockResolvedValue("/uploads/avatars/new-avatar.png");
+  m.storage.deleteStoredImage.mockResolvedValue(undefined);
 });
 
 describe("updateProfile", () => {
@@ -135,30 +135,63 @@ describe("updateProfile", () => {
     ).rejects.toMatchObject({ status: 422, fields: [{ field: "avatar" }] });
   });
 
-  it("báo 500 khi hệ thống chưa cấu hình lưu trữ ảnh", async () => {
-    m.cloudinary.isCloudinaryConfigured.mockReturnValue(false);
-
-    await expect(
-      updateProfile(
-        USER_ID,
-        { fullName: "A", phone: null },
-        { buffer: Buffer.from("x"), mimeType: "image/png", size: 100 },
-      ),
-    ).rejects.toMatchObject({ status: 500 });
-  });
-
-  it("tải ảnh đại diện lên Cloudinary khi hợp lệ", async () => {
+  it("lưu ảnh đại diện xuống đĩa và cập nhật URL khi hợp lệ", async () => {
     await updateProfile(
       USER_ID,
       { fullName: "A", phone: null },
       { buffer: Buffer.from("x"), mimeType: "image/png", size: 100 },
     );
 
-    expect(m.cloudinary.uploadImage).toHaveBeenCalledWith(expect.any(Buffer), "my-project/avatars");
+    expect(m.storage.saveImage).toHaveBeenCalledWith(
+      { buffer: expect.any(Buffer), mimeType: "image/png" },
+      "avatars",
+    );
     expect(m.userRepo.updateUserProfile).toHaveBeenCalledWith(
       USER_ID,
-      expect.objectContaining({ avatarUrl: "https://cdn/avatar.png" }),
+      expect.objectContaining({ avatarUrl: "/uploads/avatars/new-avatar.png" }),
     );
+  });
+
+  it("xóa tệp ảnh đại diện cũ khi tải ảnh mới thay thế", async () => {
+    m.userRepo.findUserById.mockResolvedValue(
+      user({ avatarUrl: "/uploads/avatars/old-avatar.png" }),
+    );
+
+    await updateProfile(
+      USER_ID,
+      { fullName: "A", phone: null },
+      { buffer: Buffer.from("x"), mimeType: "image/png", size: 100 },
+    );
+
+    expect(m.storage.deleteStoredImage).toHaveBeenCalledWith("/uploads/avatars/old-avatar.png");
+  });
+
+  it("xóa tệp ảnh đại diện cũ khi người dùng gỡ ảnh", async () => {
+    m.userRepo.findUserById.mockResolvedValue(
+      user({ avatarUrl: "/uploads/avatars/old-avatar.png" }),
+    );
+
+    await updateProfile(USER_ID, { ...PROFILE_INPUT, avatarUrl: "" });
+
+    expect(m.userRepo.updateUserProfile).toHaveBeenCalledWith(
+      USER_ID,
+      expect.objectContaining({ avatarUrl: null }),
+    );
+    expect(m.storage.deleteStoredImage).toHaveBeenCalledWith("/uploads/avatars/old-avatar.png");
+  });
+
+  it("không xóa tệp khi hồ sơ không thay đổi ảnh đại diện", async () => {
+    m.userRepo.findUserById.mockResolvedValue(
+      user({ avatarUrl: "/uploads/avatars/old-avatar.png" }),
+    );
+    m.userRepo.updateUserProfile.mockResolvedValue(
+      // Repository giữ nguyên ảnh cũ khi không gửi `avatarUrl`.
+      user({ avatarUrl: "/uploads/avatars/old-avatar.png" }),
+    );
+
+    await updateProfile(USER_ID, PROFILE_INPUT);
+
+    expect(m.storage.deleteStoredImage).not.toHaveBeenCalled();
   });
 });
 

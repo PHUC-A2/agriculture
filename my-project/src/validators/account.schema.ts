@@ -9,7 +9,7 @@ import { z } from "zod";
 /** Số điện thoại Việt Nam: bắt đầu bằng 0 hoặc +84, theo sau là 9–10 chữ số. */
 const PHONE_PATTERN = /^(?:0|\+84)\d{9,10}$/;
 
-/** Ảnh đại diện: định dạng và dung lượng tối đa cho phép tải lên Cloudinary. */
+/** Ảnh đại diện: định dạng và dung lượng tối đa cho phép tải lên. */
 export const AVATAR_ALLOWED_TYPES = [
   "image/png",
   "image/jpeg",

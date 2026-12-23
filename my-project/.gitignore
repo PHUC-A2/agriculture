@@ -42,3 +42,6 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# ảnh tải lên được lưu vật lý trên đĩa (không commit)
+/public/uploads

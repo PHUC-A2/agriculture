@@ -10,7 +10,7 @@ const m = vi.hoisted(() => ({
     updateProduct: vi.fn(),
     setProductStatus: vi.fn(),
     countOrderItemsByProduct: vi.fn(),
-    deleteProduct: vi.fn(),
+    deleteProductWithImages: vi.fn(),
     createProductImages: vi.fn(),
     findProductImageById: vi.fn(),
     countProductImages: vi.fn(),
@@ -20,7 +20,7 @@ const m = vi.hoisted(() => ({
   categoryRepo: { findCategoryById: vi.fn() },
   inventoryRepo: { adjustInventoryTransaction: vi.fn() },
   systemLogRepo: { createSystemLog: vi.fn() },
-  media: { uploadImageFile: vi.fn(), uploadImageFiles: vi.fn() },
+  media: { uploadImageFile: vi.fn(), uploadImageFiles: vi.fn(), deleteImageFile: vi.fn() },
 }));
 
 vi.mock("@/repositories/product.repository", () => m.productRepo);
@@ -92,8 +92,9 @@ beforeEach(() => {
   m.productRepo.updateProduct.mockResolvedValue(product());
   m.productRepo.countOrderItemsByProduct.mockResolvedValue(0);
   m.productRepo.countProductImages.mockResolvedValue(0);
-  m.media.uploadImageFiles.mockResolvedValue(["https://cdn/a.png"]);
-  m.media.uploadImageFile.mockResolvedValue("https://cdn/thumb.png");
+  m.media.uploadImageFiles.mockResolvedValue(["/uploads/products/a.png"]);
+  m.media.uploadImageFile.mockResolvedValue("/uploads/products/thumb.png");
+  m.media.deleteImageFile.mockResolvedValue(undefined);
 });
 
 describe("listAdminProducts", () => {
@@ -219,14 +220,28 @@ describe("deleteAdminProduct", () => {
 
     expect(result).toEqual({ deactivated: true });
     expect(m.productRepo.setProductStatus).toHaveBeenCalledWith("p-1", "INACTIVE");
-    expect(m.productRepo.deleteProduct).not.toHaveBeenCalled();
+    expect(m.productRepo.deleteProductWithImages).not.toHaveBeenCalled();
+    expect(m.media.deleteImageFile).not.toHaveBeenCalled();
   });
 
-  it("xóa cứng khi sản phẩm chưa phát sinh giao dịch", async () => {
+  it("xóa cứng và dọn toàn bộ tệp ảnh trên đĩa khi chưa phát sinh giao dịch", async () => {
+    m.productRepo.findAdminProductById.mockResolvedValue(
+      product({
+        thumbnailUrl: "/uploads/products/thumb.png",
+        images: [
+          { id: "img-1", imageUrl: "/uploads/products/a.png", sortOrder: 0 },
+          { id: "img-2", imageUrl: "/uploads/products/b.png", sortOrder: 1 },
+        ],
+      }),
+    );
+
     const result = await deleteAdminProduct(ADMIN_ID, "p-1");
 
     expect(result).toEqual({ deactivated: false });
-    expect(m.productRepo.deleteProduct).toHaveBeenCalledWith("p-1");
+    expect(m.productRepo.deleteProductWithImages).toHaveBeenCalledWith("p-1");
+    expect(m.media.deleteImageFile).toHaveBeenCalledWith("/uploads/products/thumb.png");
+    expect(m.media.deleteImageFile).toHaveBeenCalledWith("/uploads/products/a.png");
+    expect(m.media.deleteImageFile).toHaveBeenCalledWith("/uploads/products/b.png");
   });
 });
 
@@ -246,7 +261,7 @@ describe("addAdminProductImages", () => {
     ]);
 
     expect(m.media.uploadImageFiles).toHaveBeenCalled();
-    expect(m.productRepo.createProductImages).toHaveBeenCalledWith("p-1", ["https://cdn/a.png"], 3);
+    expect(m.productRepo.createProductImages).toHaveBeenCalledWith("p-1", ["/uploads/products/a.png"], 3);
   });
 });
 
@@ -260,12 +275,17 @@ describe("deleteAdminProductImage", () => {
     expect(m.productRepo.deleteProductImage).not.toHaveBeenCalled();
   });
 
-  it("xóa ảnh khi thuộc đúng sản phẩm", async () => {
-    m.productRepo.findProductImageById.mockResolvedValue({ id: "img-1", productId: "p-1" });
+  it("xóa ảnh khỏi CSDL và dọn tệp vật lý khi thuộc đúng sản phẩm", async () => {
+    m.productRepo.findProductImageById.mockResolvedValue({
+      id: "img-1",
+      productId: "p-1",
+      imageUrl: "/uploads/products/a.png",
+    });
 
     await deleteAdminProductImage(ADMIN_ID, "p-1", "img-1");
 
     expect(m.productRepo.deleteProductImage).toHaveBeenCalledWith("img-1");
+    expect(m.media.deleteImageFile).toHaveBeenCalledWith("/uploads/products/a.png");
   });
 });
 

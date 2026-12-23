@@ -1,6 +1,6 @@
 import { io } from "next/cache";
 import { ServiceError } from "@/lib/service-error";
-import { isCloudinaryConfigured, uploadImage } from "@/lib/cloudinary";
+import { deleteStoredImage, saveImage } from "@/lib/image-storage";
 import { ORDER_STATUS_LABELS, type OrderStatusCode } from "@/constants/statuses";
 import { toAuthUserDto, type AuthUserDto } from "@/models/auth.model";
 import type { AccountOverviewDto, SessionDto } from "@/models/account.model";
@@ -27,6 +27,9 @@ import {
 /** Số đơn gần đây hiển thị trên trang tổng quan tài khoản (T07.1). */
 const RECENT_ORDER_LIMIT = 5;
 
+/** Thư mục lưu ảnh đại diện trong `public/uploads`. */
+const AVATAR_IMAGE_FOLDER = "avatars";
+
 /** Tệp ảnh đại diện người dùng tải lên (đã đọc thành Buffer ở tầng Controller). */
 export type AvatarUploadInput = {
   buffer: Buffer;
@@ -34,7 +37,7 @@ export type AvatarUploadInput = {
   size: number;
 };
 
-/** Kiểm tra định dạng/dung lượng ảnh đại diện trước khi đẩy lên Cloudinary. */
+/** Kiểm tra định dạng/dung lượng ảnh đại diện trước khi ghi xuống đĩa. */
 function assertValidAvatar(file: AvatarUploadInput): void {
   if (!(AVATAR_ALLOWED_TYPES as readonly string[]).includes(file.mimeType)) {
     throw new ServiceError("Ảnh đại diện phải có định dạng PNG, JPG, WEBP hoặc GIF.", 422, [
@@ -48,7 +51,7 @@ function assertValidAvatar(file: AvatarUploadInput): void {
   }
 }
 
-/** T07.2 — Cập nhật hồ sơ cá nhân; tùy chọn tải ảnh đại diện mới lên Cloudinary. */
+/** T07.2 — Cập nhật hồ sơ cá nhân; tùy chọn tải ảnh đại diện mới và xóa tệp ảnh cũ trên đĩa. */
 export async function updateProfile(
   userId: string,
   input: UpdateProfileInput,
@@ -76,11 +79,7 @@ export async function updateProfile(
   let avatarUrl: string | null | undefined;
   if (avatar) {
     assertValidAvatar(avatar);
-    if (!isCloudinaryConfigured()) {
-      throw new ServiceError("Hệ thống chưa cấu hình lưu trữ ảnh. Vui lòng thử lại sau.", 500);
-    }
-    const uploaded = await uploadImage(avatar.buffer, "my-project/avatars");
-    avatarUrl = uploaded.url;
+    avatarUrl = await saveImage({ buffer: avatar.buffer, mimeType: avatar.mimeType }, AVATAR_IMAGE_FOLDER);
   } else {
     // Không gửi `avatarUrl` ⇒ giữ nguyên; chuỗi rỗng ⇒ xóa ảnh.
     avatarUrl =
@@ -92,6 +91,12 @@ export async function updateProfile(
     phone: input.phone ?? null,
     avatarUrl,
   });
+
+  // Ảnh cũ không còn được dùng (bị thay thế hoặc bị xóa) ⇒ xóa tệp vật lý để tránh rác trên SSD.
+  if (user.avatarUrl && user.avatarUrl !== updated.avatarUrl) {
+    await deleteStoredImage(user.avatarUrl);
+  }
+
   return toAuthUserDto(updated);
 }
 

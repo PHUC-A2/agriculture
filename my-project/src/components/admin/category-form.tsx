@@ -8,7 +8,7 @@ import type { AdminCategoryDto } from "@/models/admin.model";
 
 /**
  * Biểu mẫu thêm/sửa danh mục (T08.2 — UC19).
- * Gửi dữ liệu dạng `multipart/form-data` để kèm ảnh danh mục lên Cloudinary.
+ * Gửi dữ liệu dạng `multipart/form-data` để kèm ảnh danh mục (lưu vật lý trên đĩa).
  */
 export interface CategoryFormProps {
   initial: AdminCategoryDto | null;

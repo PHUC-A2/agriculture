@@ -34,7 +34,7 @@ export function ProductImage({ src, alt, className }: ProductImageProps) {
   }
 
   return (
-    // Ảnh lưu URL ngoài (Cloudinary/text-to-image) nên dùng thẻ img thuần thay vì next/image.
+    // Ảnh lưu URL tĩnh (`/uploads/...`) hoặc URL ngoài nên dùng thẻ img thuần thay vì next/image.
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}

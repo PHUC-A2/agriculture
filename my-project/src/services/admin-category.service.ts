@@ -16,14 +16,15 @@ import {
   updateCategory,
 } from "@/repositories/category.repository";
 import { createSystemLog } from "@/repositories/system-log.repository";
-import { uploadImageFile, type ImageUploadInput } from "@/services/admin-media.service";
+import { deleteImageFile, uploadImageFile, type ImageUploadInput } from "@/services/admin-media.service";
 import type { CategoryInput, CategoryListQueryInput } from "@/validators/category.schema";
 
 /**
  * Service nghiệp vụ quản lý danh mục (T08.2 — UC19).
  * - Tên & slug không trùng; slug sinh an toàn từ tên khi bỏ trống.
  * - Không xóa cứng danh mục đã có sản phẩm → chuyển `isActive = false`.
- * - Ảnh danh mục tải lên Cloudinary và ghi nhật ký hệ thống cho mọi thay đổi.
+ * - Ảnh danh mục lưu vật lý trong `public/uploads/categories`; xóa/cập nhật ảnh phải dọn cả tệp trên đĩa.
+ * - Ghi nhật ký hệ thống cho mọi thay đổi.
  */
 
 const CATEGORY_IMAGE_FOLDER = "categories";
@@ -160,6 +161,11 @@ export async function updateAdminCategory(
     isActive: input.isActive ?? existing.isActive,
   });
 
+  // Ảnh cũ bị thay thế ⇒ xóa tệp vật lý để không còn rác trên SSD.
+  if (imageUrl !== existing.imageUrl) {
+    await deleteImageFile(existing.imageUrl);
+  }
+
   await createSystemLog({
     userId: adminId,
     action: "UPDATE_CATEGORY",
@@ -198,6 +204,8 @@ export async function deleteAdminCategory(
   }
 
   await deleteCategory(id);
+  // Xóa cứng danh mục ⇒ xóa luôn tệp ảnh vật lý tương ứng.
+  await deleteImageFile(existing.imageUrl);
   await createSystemLog({
     userId: adminId,
     action: "DELETE_CATEGORY",
