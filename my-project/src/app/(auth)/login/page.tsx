@@ -1,18 +1,30 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui";
+import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
   title: "Đăng nhập",
+  description: "Đăng nhập vào website nông sản địa phương.",
 };
 
-/**
- * Khung trang đăng nhập (T01.5).
- * Biểu mẫu đăng nhập và xử lý xác thực được hoàn thiện ở T03.
- */
+function LoginSkeleton() {
+  return (
+    <div className="space-y-4">
+      <Skeleton className="mx-auto h-5 w-32" />
+      <Skeleton className="mx-auto h-4 w-full" />
+      <Skeleton className="h-[42px] w-full" variant="rounded" />
+      <Skeleton className="h-[42px] w-full" variant="rounded" />
+      <Skeleton className="h-10 w-full" variant="rounded" />
+    </div>
+  );
+}
+
+/** Trang đăng nhập (T03.2 — UC03). */
 export default function LoginPage() {
   return (
-    <div className="space-y-2 text-center">
-      <h1 className="text-lg font-semibold text-text-primary">Đăng nhập</h1>
-      <p className="text-sm text-text-tertiary">Biểu mẫu đăng nhập sẽ được hoàn thiện ở task xác thực.</p>
-    </div>
+    <Suspense fallback={<LoginSkeleton />}>
+      <LoginForm />
+    </Suspense>
   );
 }

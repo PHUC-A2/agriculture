@@ -56,19 +56,28 @@ export async function sendMail(input: SendMailInput): Promise<void> {
   });
 }
 
+/**
+ * Gửi email xác minh tài khoản qua SMTP.
+ * Email chứa cả mã OTP 6 chữ số (pttkht.md mục Quy định: "Sử dụng smtp để gửi email lấy otp")
+ * và liên kết xác minh (UC02).
+ */
 export async function sendVerificationEmail(input: {
   to: string;
   fullName: string;
-  token: string;
+  code: string;
+  email: string;
 }): Promise<void> {
-  const verifyUrl = `${env.appUrl}/verify-email?token=${encodeURIComponent(input.token)}`;
+  const verifyUrl = `${env.appUrl}/verify-email?email=${encodeURIComponent(input.email)}&token=${encodeURIComponent(input.code)}`;
   await sendMail({
     to: input.to,
-    subject: "Xác minh tài khoản của bạn",
+    subject: "Mã xác minh tài khoản của bạn",
     html: `<p>Xin chào ${input.fullName},</p>
-<p>Vui lòng bấm vào liên kết sau để xác minh tài khoản:</p>
+<p>Mã xác minh (OTP) tài khoản của bạn là:</p>
+<p style="font-size:24px;font-weight:700;letter-spacing:4px">${input.code}</p>
+<p>Hoặc bấm vào liên kết sau để xác minh tài khoản:</p>
 <p><a href="${verifyUrl}">Xác minh tài khoản</a></p>
-<p>Liên kết có hiệu lực trong 24 giờ.</p>`,
+<p>Mã và liên kết có hiệu lực trong 24 giờ.</p>`,
+    text: `Mã xác minh (OTP) tài khoản của bạn là: ${input.code}. Hoặc mở liên kết: ${verifyUrl} (hiệu lực 24 giờ).`,
   });
 }
 
@@ -87,3 +96,5 @@ export async function sendPasswordResetEmail(input: {
 <p>Liên kết có hiệu lực trong 30 phút. Nếu không phải bạn, hãy bỏ qua email này.</p>`,
   });
 }
+
+

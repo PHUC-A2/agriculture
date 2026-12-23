@@ -4,4 +4,5 @@
  * Các schema cụ thể (auth, product, order, payment, address...) sẽ được bổ sung theo Task.
  * Thông báo lỗi validate phải viết bằng tiếng Việt.
  */
-export {};
+export * from "./auth.schema";
+export * from "./catalog.schema";

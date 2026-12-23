@@ -5,3 +5,6 @@
  * Các service cụ thể sẽ được bổ sung theo từng Task (T03–T10).
  */
 export * from "./admin-bootstrap.service";
+export * from "./session.service";
+export * from "./auth.service";
+export * from "./catalog.service";

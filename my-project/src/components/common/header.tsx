@@ -14,9 +14,10 @@ import {
   UserPlus,
 } from "lucide-react";
 import { PUBLIC_NAV } from "@/constants/navigation";
-import { ROUTES } from "@/constants/routes";
+import { API_ROUTES, ROUTES } from "@/constants/routes";
+import { apiRequest } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
-import { Drawer, Dropdown, SearchInput } from "@/components/ui";
+import { Drawer, Dropdown, SearchInput, useToast } from "@/components/ui";
 
 export interface HeaderUser {
   name: string;
@@ -53,8 +54,21 @@ function navItemClass(active: boolean): string {
 export function Header({ siteName = "Nông sản địa phương", cartCount = 0, user = null }: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { toast } = useToast();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [keyword, setKeyword] = useState("");
+
+  const handleLogout = async () => {
+    try {
+      await apiRequest(API_ROUTES.auth.logout, { method: "POST" });
+    } catch {
+      // Dù máy chủ phản hồi lỗi, cookie phía client vẫn nên được xóa bằng điều hướng lại.
+    }
+    setMobileOpen(false);
+    toast({ variant: "success", title: "Đã đăng xuất", description: "Hẹn gặp lại bạn!" });
+    router.push(ROUTES.auth.login);
+    router.refresh();
+  };
 
   const submitSearch = () => {
     const value = keyword.trim();
@@ -139,7 +153,7 @@ export function Header({ siteName = "Nông sản địa phương", cartCount = 0
                   label: "Đăng xuất",
                   icon: <LogOut className="h-4 w-4" aria-hidden="true" />,
                   danger: true,
-                  onSelect: () => router.push(ROUTES.auth.login),
+                  onSelect: handleLogout,
                 },
               ]}
             />
@@ -212,6 +226,24 @@ export function Header({ siteName = "Nông sản địa phương", cartCount = 0
               >
                 Đăng ký
               </Link>
+            </div>
+          )}
+          {user && (
+            <div className="flex flex-col gap-2 border-t border-border pt-4">
+              <Link
+                href={ROUTES.user.account}
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex h-10 items-center justify-center rounded-md border border-border-strong text-sm font-medium text-text-secondary transition-colors duration-150 hover:bg-surface-secondary"
+              >
+                Tài khoản của tôi
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex h-10 items-center justify-center rounded-md text-sm font-medium text-error transition-colors duration-150 hover:bg-error/10"
+              >
+                Đăng xuất
+              </button>
             </div>
           )}
         </div>

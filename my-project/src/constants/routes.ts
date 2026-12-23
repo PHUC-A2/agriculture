@@ -51,6 +51,7 @@ export const API_ROUTES = {
     logout: "/api/auth/logout",
     refresh: "/api/auth/refresh",
     verifyEmail: "/api/auth/verify-email",
+    resendVerification: "/api/auth/resend-verification",
     forgotPassword: "/api/auth/forgot-password",
     resetPassword: "/api/auth/reset-password",
     me: "/api/auth/me",
@@ -58,11 +59,14 @@ export const API_ROUTES = {
   public: {
     home: "/api/public/home",
     categories: "/api/public/categories",
+    categoryDetail: (slug: string) => `/api/public/categories/${slug}`,
     products: "/api/public/products",
+    productDetail: (slug: string) => `/api/public/products/${slug}`,
     settings: "/api/public/settings",
   },
   cart: "/api/cart",
   account: "/api/account",
+  accountPassword: "/api/account/password",
   orders: "/api/orders",
   admin: {
     products: "/api/admin/products",

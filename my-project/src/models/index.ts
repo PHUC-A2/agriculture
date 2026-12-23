@@ -4,4 +4,5 @@
  * Kiểu thực thể CSDL được Prisma sinh tự động tại `src/generated/prisma`;
  * tại đây chỉ khai báo các kiểu DTO/kiểu nghiệp vụ của ứng dụng.
  */
-export {};
+export * from "./auth.model";
+export * from "./catalog.model";

@@ -8,4 +8,5 @@
  * Các controller cụ thể (auth, cart, order, payment, admin...) sẽ được bổ sung
  * theo từng Task (T03–T10). Xem `src/lib/api-response.ts` để dùng các helper.
  */
-export {};
+export * from "./auth.controller";
+export * from "./catalog.controller";

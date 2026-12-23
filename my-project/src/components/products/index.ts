@@ -1,4 +1,11 @@
 /**
- * Component nghiệp vụ sản phẩm (ProductCard, ProductGallery, ProductFilter...) — bổ sung ở T04.
+ * Component nghiệp vụ sản phẩm dùng cho trang công khai (T04).
  */
-export {};
+export * from "./add-to-cart-button";
+export * from "./product-card";
+export * from "./product-filter";
+export * from "./product-gallery";
+export * from "./product-grid";
+export * from "./product-grid-skeleton";
+export * from "./product-image";
+export * from "./product-pagination";
