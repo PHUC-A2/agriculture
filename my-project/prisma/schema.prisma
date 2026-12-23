@@ -526,11 +526,12 @@ model SystemLog {
 }
 
 // ---------------------------------------------------------------------------
-// 21. about_pages (T11 — trang Giới thiệu, CHỈ MỘT bản ghi duy nhất)
+// 21. about_pages (T11 — bài viết trang Giới thiệu, nhiều bản ghi)
 // ---------------------------------------------------------------------------
 
 model AboutPage {
   id              BigInt   @id @default(autoincrement())
+  slug            String   @unique @db.VarChar(220)
   title           String   @db.VarChar(255)
   thumbnail       String?  @db.VarChar(500)
   content         String?  @db.LongText

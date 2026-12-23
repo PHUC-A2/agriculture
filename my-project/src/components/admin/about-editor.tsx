@@ -1,17 +1,13 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import Image from "@tiptap/extension-image";
 import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
+  ArrowLeft,
   Bold,
   Code2,
   Columns2,
@@ -45,7 +41,7 @@ import {
 } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { ApiClientError, apiRequest, apiUpload, getErrorMessage } from "@/lib/api-client";
-import { cn } from "@/lib/utils";
+import { cn, formatDateTime, slugify } from "@/lib/utils";
 import type { AboutPageStatusCode, AdminAboutPageDto } from "@/models/about.model";
 import { ProductImage } from "@/components/products";
 import {
@@ -65,7 +61,7 @@ import {
 } from "@/components/ui";
 
 /**
- * T11.3 — Giao diện ADMIN soạn thảo trang Giới thiệu (UC27).
+ * T11.3 — Giao diện ADMIN soạn thảo MỘT bài viết trang Giới thiệu (UC27).
  *
  * Trình soạn thảo WYSIWYG TipTap: tiêu đề, đoạn văn, danh sách, trích dẫn,
  * khối mã, liên kết, hình ảnh, bảng, đường kẻ ngang. Nội dung lưu dạng HTML
@@ -97,19 +93,7 @@ const H2 = 2 as const;
 const H3 = 3 as const;
 const H4 = 4 as const;
 
-function formatDateTime(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(date);
-}
-
-/** Tiêu đề dự phòng khi trang chưa nhập tiêu đề (đồng nhất với trang khách `/about`). */
+/** Tiêu đề dự phòng khi bài viết chưa nhập tiêu đề (đồng nhất với trang khách). */
 const PREVIEW_FALLBACK_TITLE = "Giới thiệu";
 
 /** Kiểm tra HTML có nội dung hiển thị (không chỉ thẻ rỗng) — dùng cho khung xem trước phía Admin. */
@@ -122,21 +106,28 @@ function hasVisibleHtml(html: string): boolean {
   );
 }
 
-/** Trang quản trị nội dung trang Giới thiệu — tải dữ liệu rồi bàn giao cho biểu mẫu soạn thảo. */
-export function AboutEditor() {
-  const [data, setData] = useState<AdminAboutPageDto | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+export interface AboutEditorProps {
+  /** Có giá trị khi sửa bài viết đã có; bỏ trống khi tạo mới. */
+  pageId?: string;
+}
+
+/** Trang quản trị nội dung một bài viết Giới thiệu — tải dữ liệu rồi bàn giao cho biểu mẫu soạn thảo. */
+export function AboutEditor({ pageId }: AboutEditorProps) {
+  const isEdit = Boolean(pageId);
+  const [initial, setInitial] = useState<AdminAboutPageDto | null>(null);
+  const [isLoading, setIsLoading] = useState(isEdit);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    if (!pageId) return;
     let active = true;
-    apiRequest<AdminAboutPageDto>(API_ROUTES.admin.about)
+    apiRequest<AdminAboutPageDto>(API_ROUTES.admin.aboutItem(pageId))
       .then((result) => {
-        if (active) setData(result);
+        if (active) setInitial(result);
       })
       .catch((err) => {
-        if (active) setError(getErrorMessage(err, "Không thể tải nội dung trang Giới thiệu."));
+        if (active) setError(getErrorMessage(err, "Không thể tải bài viết Giới thiệu."));
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -144,34 +135,37 @@ export function AboutEditor() {
     return () => {
       active = false;
     };
-  }, [reloadKey]);
+  }, [pageId, reloadKey]);
 
-  const retry = () => {
+  /** Tải lại bài viết sau lỗi (đặt lại trạng thái rồi kích hoạt effect). */
+  const retryLoad = () => {
     setIsLoading(true);
     setError(null);
     setReloadKey((key) => key + 1);
   };
 
-  if (isLoading) {
+  if (isEdit && isLoading) {
     return (
-      <Card>
-        <Skeleton className="h-6 w-52" />
-        <Skeleton variant="rounded" className="mt-4 h-10 w-full" />
-        <Skeleton variant="rounded" className="mt-3 h-64 w-full" />
-      </Card>
+      <div className="space-y-4">
+        <Skeleton className="h-7 w-56" />
+        <Card>
+          <Skeleton variant="rounded" className="h-10 w-full" />
+          <Skeleton variant="rounded" className="mt-3 h-64 w-full" />
+        </Card>
+      </div>
     );
   }
 
-  if (error || !data) {
+  if (isEdit && (error || !initial)) {
     return (
       <Card>
         <EmptyState
-          title="Không thể tải nội dung trang Giới thiệu"
+          title="Không thể tải bài viết Giới thiệu"
           description={error ?? undefined}
           action={
             <Button
               variant="secondary"
-              onClick={retry}
+              onClick={retryLoad}
               leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
             >
               Thử lại
@@ -182,22 +176,28 @@ export function AboutEditor() {
     );
   }
 
-  return <AboutEditorForm initial={data} />;
+  return <AboutEditorForm key={pageId ?? "new"} pageId={pageId} initial={initial} />;
 }
 
 interface AboutEditorFormProps {
-  initial: AdminAboutPageDto;
+  pageId?: string;
+  initial: AdminAboutPageDto | null;
 }
 
-function AboutEditorForm({ initial }: AboutEditorFormProps) {
+function AboutEditorForm({ pageId, initial }: AboutEditorFormProps) {
+  const router = useRouter();
   const { toast } = useToast();
+  const isEdit = Boolean(pageId);
 
-  const [title, setTitle] = useState(initial.title);
-  const [metaTitle, setMetaTitle] = useState(initial.metaTitle ?? "");
-  const [metaDescription, setMetaDescription] = useState(initial.metaDescription ?? "");
-  const [thumbnail, setThumbnail] = useState<string | null>(initial.thumbnail);
-  const [status, setStatus] = useState<AboutPageStatusCode>(initial.status);
-  const [updatedAt, setUpdatedAt] = useState(initial.updatedAt);
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [slug, setSlug] = useState(initial?.slug ?? "");
+  /** Đánh dấu người dùng đã tự sửa slug ⇒ ngừng sinh tự động từ tiêu đề. */
+  const [slugEdited, setSlugEdited] = useState(Boolean(initial?.slug));
+  const [metaTitle, setMetaTitle] = useState(initial?.metaTitle ?? "");
+  const [metaDescription, setMetaDescription] = useState(initial?.metaDescription ?? "");
+  const [thumbnail, setThumbnail] = useState<string | null>(initial?.thumbnail ?? null);
+  const [status, setStatus] = useState<AboutPageStatusCode>(initial?.status ?? "DRAFT");
+  const [updatedAt, setUpdatedAt] = useState(initial?.updatedAt ?? "");
 
   const [dirty, setDirty] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -216,11 +216,11 @@ function AboutEditorForm({ initial }: AboutEditorFormProps) {
   const editor = useEditor({
     immediatelyRender: false,
     extensions: EDITOR_EXTENSIONS,
-    content: initial.content || "",
+    content: initial?.content || "",
     editorProps: {
       attributes: {
         class: EDITOR_CONTENT_CLASS,
-        "aria-label": "Nội dung trang Giới thiệu",
+        "aria-label": "Nội dung bài viết Giới thiệu",
       },
     },
     onUpdate: () => setDirty(true),
@@ -236,6 +236,18 @@ function AboutEditorForm({ initial }: AboutEditorFormProps) {
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [dirty]);
+
+  const handleTitleChange = (value: string) => {
+    setTitle(value);
+    if (!slugEdited) setSlug(slugify(value));
+    setDirty(true);
+  };
+
+  const handleSlugChange = (value: string) => {
+    setSlug(value);
+    setSlugEdited(value.trim().length > 0);
+    setDirty(true);
+  };
 
   const handleThumbnailChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -291,7 +303,7 @@ function AboutEditorForm({ initial }: AboutEditorFormProps) {
     if (!url) {
       editor.chain().focus().extendMarkRange("link").unsetLink().run();
     } else {
-      editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
+      editor.chain().focus().setLink({ href: url }).run();
     }
     setLinkOpen(false);
     setDirty(true);
@@ -308,28 +320,32 @@ function AboutEditorForm({ initial }: AboutEditorFormProps) {
     if (!editor) return;
     setSaving(nextStatus);
     setFieldErrors({});
+    const body = {
+      title,
+      slug,
+      thumbnail: thumbnail ?? "",
+      content: editor.getHTML(),
+      metaTitle,
+      metaDescription,
+      status: nextStatus === "publish" ? "PUBLISHED" : "DRAFT",
+    };
     try {
-      await apiRequest<AdminAboutPageDto>(API_ROUTES.admin.about, {
-        method: "PUT",
-        body: {
-          title,
-          thumbnail: thumbnail ?? "",
-          content: editor.getHTML(),
-          metaTitle,
-          metaDescription,
-        },
-      });
-      const updated = await apiRequest<AdminAboutPageDto>(
-        nextStatus === "publish" ? API_ROUTES.admin.aboutPublish : API_ROUTES.admin.aboutDraft,
-        { method: "POST" },
+      const saved = await apiRequest<AdminAboutPageDto>(
+        isEdit && pageId ? API_ROUTES.admin.aboutItem(pageId) : API_ROUTES.admin.about,
+        { method: isEdit ? "PUT" : "POST", body },
       );
-      setStatus(updated.status);
-      setUpdatedAt(updated.updatedAt);
       setDirty(false);
       toast({
         variant: "success",
-        title: nextStatus === "publish" ? "Đã xuất bản trang Giới thiệu" : "Đã lưu bản nháp",
+        title: nextStatus === "publish" ? "Đã xuất bản bài viết" : "Đã lưu bản nháp",
       });
+      if (isEdit) {
+        setStatus(saved.status);
+        setSlug(saved.slug);
+        setUpdatedAt(saved.updatedAt);
+      } else {
+        router.push(ROUTES.admin.about);
+      }
     } catch (err) {
       if (err instanceof ApiClientError) setFieldErrors(err.fieldErrors());
       toast({
@@ -344,26 +360,33 @@ function AboutEditorForm({ initial }: AboutEditorFormProps) {
 
   const busy = saving !== null;
 
-  /** Mở khung xem trước nội dung đang soạn (đồng nhất định dạng với trang khách `/about`). */
+  /** Mở khung xem trước nội dung đang soạn (đồng nhất định dạng với trang khách). */
   const openPreview = () => {
-    setPreviewHtml(editor?.getHTML() ?? initial.content);
+    setPreviewHtml(editor?.getHTML() ?? initial?.content ?? "");
     setPreviewOpen(true);
   };
 
-  /** Mở trang Giới thiệu phía khách trong tab mới để đối chiếu bản đã xuất bản. */
+  /** Mở bài viết phía khách trong tab mới để đối chiếu bản đã xuất bản. */
   const openPublicPage = () => {
-    window.open(ROUTES.public.about, "_blank", "noopener,noreferrer");
+    window.open(ROUTES.public.aboutDetail(slug), "_blank", "noopener,noreferrer");
   };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <Badge variant={status === "PUBLISHED" ? "success" : "warning"} dot>
-            {status === "PUBLISHED" ? "Đã xuất bản" : "Bản nháp"}
-          </Badge>
-          <span className="text-sm text-text-tertiary">Cập nhật: {formatDateTime(updatedAt)}</span>
-          {dirty ? <span className="text-sm font-medium text-warning">Có thay đổi chưa lưu</span> : null}
+        <div>
+          <button
+            type="button"
+            onClick={() => router.push(ROUTES.admin.about)}
+            className="mb-1 inline-flex items-center gap-1 text-sm text-text-tertiary transition-colors duration-150 hover:text-primary-600"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Quay lại danh sách
+          </button>
+          <h1 className="flex items-center gap-2 text-xl font-semibold text-text-primary">
+            <Sparkles className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+            {isEdit ? "Sửa bài viết Giới thiệu" : "Thêm bài viết Giới thiệu"}
+          </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -374,14 +397,16 @@ function AboutEditorForm({ initial }: AboutEditorFormProps) {
           >
             Xem trước
           </Button>
-          <Button
-            variant="ghost"
-            disabled={busy}
-            leftIcon={<ExternalLink className="h-4 w-4" aria-hidden="true" />}
-            onClick={openPublicPage}
-          >
-            Xem trang
-          </Button>
+          {isEdit && status === "PUBLISHED" ? (
+            <Button
+              variant="ghost"
+              disabled={busy}
+              leftIcon={<ExternalLink className="h-4 w-4" aria-hidden="true" />}
+              onClick={openPublicPage}
+            >
+              Xem trang
+            </Button>
+          ) : null}
           <Button
             variant="secondary"
             isLoading={saving === "draft"}
@@ -402,32 +427,49 @@ function AboutEditorForm({ initial }: AboutEditorFormProps) {
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center gap-3">
+        <Badge variant={status === "PUBLISHED" ? "success" : "warning"} dot>
+          {status === "PUBLISHED" ? "Đã xuất bản" : "Bản nháp"}
+        </Badge>
+        {updatedAt ? (
+          <span className="text-sm text-text-tertiary">Cập nhật: {formatDateTime(updatedAt)}</span>
+        ) : null}
+        {dirty ? <span className="text-sm font-medium text-warning">Có thay đổi chưa lưu</span> : null}
+      </div>
+
       <Card>
         <CardHeader>
-          <CardTitle>Thông tin trang</CardTitle>
-          <CardDescription>
-            Tiêu đề, ảnh đại diện và thông tin SEO của trang Giới thiệu.
-          </CardDescription>
+          <CardTitle>Thông tin bài viết</CardTitle>
+          <CardDescription>Tiêu đề, đường dẫn, ảnh đại diện và thông tin SEO của bài viết.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Input
-            label="Tiêu đề trang"
-            value={title}
-            onChange={(event) => {
-              setTitle(event.target.value);
-              setDirty(true);
-            }}
-            error={fieldErrors.title}
-            placeholder="Ví dụ: Về chúng tôi"
-            maxLength={255}
-          />
+          <div className="grid gap-4 md:grid-cols-2">
+            <Input
+              label="Tiêu đề bài viết"
+              value={title}
+              onChange={(event) => handleTitleChange(event.target.value)}
+              error={fieldErrors.title}
+              placeholder="Ví dụ: Về chúng tôi"
+              maxLength={255}
+              required
+            />
+            <Input
+              label="Đường dẫn (slug)"
+              value={slug}
+              onChange={(event) => handleSlugChange(event.target.value)}
+              error={fieldErrors.slug}
+              hint="Tự động sinh từ tiêu đề; có thể chỉnh lại nếu cần."
+              placeholder="ve-chung-toi"
+              maxLength={220}
+            />
+          </div>
 
           <div className="space-y-2">
             <span className="text-sm font-medium text-text-secondary">Ảnh đại diện</span>
             <div className="flex items-center gap-4">
               <ProductImage
                 src={thumbnail}
-                alt="Ảnh đại diện trang Giới thiệu"
+                alt="Ảnh đại diện bài viết"
                 className="h-20 w-32 rounded-md border border-border"
               />
               <div className="flex flex-wrap items-center gap-2">
@@ -485,7 +527,7 @@ function AboutEditorForm({ initial }: AboutEditorFormProps) {
                 setDirty(true);
               }}
               error={fieldErrors.metaDescription}
-              hint="Mô tả ngắn hiển thị trên công cụ tìm kiếm."
+              hint="Mô tả ngắn hiển thị trên công cụ tìm kiếm và trong danh sách."
               maxLength={500}
             />
           </div>
@@ -545,29 +587,26 @@ function AboutEditorForm({ initial }: AboutEditorFormProps) {
       <Modal
         open={previewOpen}
         onClose={() => setPreviewOpen(false)}
-        title="Xem trước trang Giới thiệu"
-        description="Định dạng hiển thị đồng nhất với trang khách /about khi trang ở trạng thái “Đã xuất bản”."
+        title="Xem trước bài viết Giới thiệu"
+        description="Định dạng hiển thị đồng nhất với trang khách /about/[slug] khi bài viết ở trạng thái “Đã xuất bản”."
         size="lg"
         footer={
           <>
-            <Button
-              variant="ghost"
-              leftIcon={<ExternalLink className="h-4 w-4" aria-hidden="true" />}
-              onClick={openPublicPage}
-            >
-              Mở trang khách
-            </Button>
+            {status === "PUBLISHED" ? (
+              <Button
+                variant="ghost"
+                leftIcon={<ExternalLink className="h-4 w-4" aria-hidden="true" />}
+                onClick={openPublicPage}
+              >
+                Mở trang khách
+              </Button>
+            ) : null}
             <Button onClick={() => setPreviewOpen(false)}>Đóng</Button>
           </>
         }
       >
         <div className="max-h-[60vh] overflow-y-auto">
-          <AboutPreview
-            title={title}
-            thumbnail={thumbnail}
-            html={previewHtml}
-            status={status}
-          />
+          <AboutPreview title={title} thumbnail={thumbnail} html={previewHtml} status={status} />
         </div>
       </Modal>
     </div>
@@ -582,7 +621,7 @@ interface AboutPreviewProps {
 }
 
 /**
- * T11.4 — Bản xem trước ở Admin, render giống trang khách `/about`
+ * T11.4 — Bản xem trước ở Admin, render giống trang khách
  * (tiêu đề + ảnh đại diện + nội dung rich-text) để ADMIN đối chiếu bản nháp/đã xuất bản.
  */
 function AboutPreview({ title: rawTitle, thumbnail, html, status }: AboutPreviewProps) {
@@ -598,8 +637,8 @@ function AboutPreview({ title: rawTitle, thumbnail, html, status }: AboutPreview
         </Badge>
         <span className="text-xs text-text-tertiary">
           {status === "PUBLISHED"
-            ? "Khách đang xem nội dung này tại /about."
-            : "Bản nháp — khách chưa xem nội dung này tại /about."}
+            ? "Khách đang xem nội dung này trên trang Giới thiệu."
+            : "Bản nháp — khách chưa xem nội dung này."}
         </span>
       </div>
 
@@ -612,11 +651,7 @@ function AboutPreview({ title: rawTitle, thumbnail, html, status }: AboutPreview
         <>
           {thumbnail && (
             <div className="mt-4 overflow-hidden rounded-lg border border-border bg-surface shadow-card">
-              <ProductImage
-                src={thumbnail}
-                alt={title}
-                className="aspect-[16/9] w-full object-cover"
-              />
+              <ProductImage src={thumbnail} alt={title} className="aspect-[16/9] w-full object-cover" />
             </div>
           )}
           {hasContent && (

@@ -1,13 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-/** Unit test cho About Page Repository (T11 — BR-17): đảm bảo luôn chỉ thao tác trên một bản ghi. */
+/** Unit test cho About Page Repository (T11 — nhiều bài viết Giới thiệu có slug riêng). */
 const m = vi.hoisted(() => ({
   prisma: {
     aboutPage: {
-      findFirst: vi.fn(),
+      findUnique: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
+      delete: vi.fn(),
+      findMany: vi.fn(),
+      count: vi.fn(),
     },
+    $transaction: vi.fn(),
   },
 }));
 
@@ -15,15 +19,19 @@ vi.mock("@/lib/prisma", () => ({ prisma: m.prisma }));
 
 import {
   createAboutPage,
-  findAboutPage,
-  getOrCreateAboutPage,
+  deleteAboutPage,
+  findAboutPageById,
+  findAboutPageBySlug,
+  listAboutPagesAdmin,
+  listPublishedAboutPages,
   updateAboutPage,
 } from "@/repositories/about-page.repository";
 
 function aboutRow(overrides: Record<string, unknown> = {}) {
   return {
     id: BigInt(1),
-    title: "",
+    slug: "gioi-thieu",
+    title: "Về chúng tôi",
     thumbnail: null,
     content: null,
     status: "DRAFT",
@@ -37,48 +45,16 @@ function aboutRow(overrides: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   vi.resetAllMocks();
-});
-
-describe("findAboutPage", () => {
-  it("truy vấn bản ghi đầu tiên theo thứ tự id tăng dần", async () => {
-    m.prisma.aboutPage.findFirst.mockResolvedValue(aboutRow());
-
-    const result = await findAboutPage();
-
-    expect(m.prisma.aboutPage.findFirst).toHaveBeenCalledWith({ orderBy: { id: "asc" } });
-    expect(result?.id).toBe(BigInt(1));
-  });
-});
-
-describe("getOrCreateAboutPage", () => {
-  it("trả bản ghi hiện có khi đã tồn tại", async () => {
-    m.prisma.aboutPage.findFirst.mockResolvedValue(aboutRow({ title: "Đã có" }));
-
-    const result = await getOrCreateAboutPage();
-
-    expect(result.title).toBe("Đã có");
-    expect(m.prisma.aboutPage.create).not.toHaveBeenCalled();
-  });
-
-  it("tự tạo bản ghi DRAFT rỗng khi chưa có bản ghi nào", async () => {
-    m.prisma.aboutPage.findFirst.mockResolvedValue(null);
-    m.prisma.aboutPage.create.mockResolvedValue(aboutRow());
-
-    const result = await getOrCreateAboutPage();
-
-    expect(m.prisma.aboutPage.create).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ status: "DRAFT", title: "" }) }),
-    );
-    expect(result.status).toBe("DRAFT");
-  });
+  m.prisma.$transaction.mockImplementation((ops: unknown[]) => Promise.all(ops));
 });
 
 describe("createAboutPage", () => {
-  it("mặc định tạo bản ghi DRAFT khi không truyền status", async () => {
+  it("lưu bài viết kèm slug và mặc định trạng thái DRAFT", async () => {
     m.prisma.aboutPage.create.mockResolvedValue(aboutRow());
 
     await createAboutPage({
-      title: "T",
+      slug: "gioi-thieu",
+      title: "Về chúng tôi",
       thumbnail: null,
       content: "<p>x</p>",
       metaTitle: null,
@@ -86,13 +62,15 @@ describe("createAboutPage", () => {
     });
 
     expect(m.prisma.aboutPage.create).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ status: "DRAFT" }) }),
+      expect.objectContaining({
+        data: expect.objectContaining({ slug: "gioi-thieu", status: "DRAFT" }),
+      }),
     );
   });
 });
 
 describe("updateAboutPage", () => {
-  it("cập nhật theo khóa chính, không tạo bản ghi mới", async () => {
+  it("cập nhật theo khóa chính", async () => {
     m.prisma.aboutPage.update.mockResolvedValue(aboutRow({ status: "PUBLISHED" }));
 
     const result = await updateAboutPage(BigInt(1), { status: "PUBLISHED" });
@@ -101,7 +79,79 @@ describe("updateAboutPage", () => {
       where: { id: BigInt(1) },
       data: { status: "PUBLISHED" },
     });
-    expect(m.prisma.aboutPage.create).not.toHaveBeenCalled();
     expect(result.status).toBe("PUBLISHED");
+  });
+});
+
+describe("findAboutPageById / findAboutPageBySlug", () => {
+  it("tra cứu theo id và theo slug bằng findUnique", async () => {
+    m.prisma.aboutPage.findUnique.mockResolvedValue(aboutRow());
+
+    await findAboutPageById(BigInt(1));
+    await findAboutPageBySlug("gioi-thieu");
+
+    expect(m.prisma.aboutPage.findUnique).toHaveBeenNthCalledWith(1, { where: { id: BigInt(1) } });
+    expect(m.prisma.aboutPage.findUnique).toHaveBeenNthCalledWith(2, {
+      where: { slug: "gioi-thieu" },
+    });
+  });
+
+  it("trả null khi không tìm thấy", async () => {
+    m.prisma.aboutPage.findUnique.mockResolvedValue(null);
+
+    await expect(findAboutPageById(BigInt(99))).resolves.toBeNull();
+  });
+});
+
+describe("deleteAboutPage", () => {
+  it("xóa theo khóa chính", async () => {
+    m.prisma.aboutPage.delete.mockResolvedValue(aboutRow());
+
+    await deleteAboutPage(BigInt(1));
+
+    expect(m.prisma.aboutPage.delete).toHaveBeenCalledWith({ where: { id: BigInt(1) } });
+  });
+});
+
+describe("listAboutPagesAdmin", () => {
+  it("lọc theo keyword trên tiêu đề và slug, sắp xếp updatedAt giảm dần, có phân trang", async () => {
+    m.prisma.aboutPage.findMany.mockResolvedValue([aboutRow()]);
+    m.prisma.aboutPage.count.mockResolvedValue(1);
+
+    const result = await listAboutPagesAdmin({ keyword: "chung", page: 2, pageSize: 10 });
+
+    expect(m.prisma.aboutPage.findMany).toHaveBeenCalledWith({
+      where: {
+        OR: [{ title: { contains: "chung" } }, { slug: { contains: "chung" } }],
+      },
+      orderBy: { updatedAt: "desc" },
+      skip: 10,
+      take: 10,
+    });
+    expect(result).toEqual({ items: [aboutRow()], total: 1 });
+  });
+
+  it("không lọc khi không có keyword", async () => {
+    m.prisma.aboutPage.findMany.mockResolvedValue([]);
+    m.prisma.aboutPage.count.mockResolvedValue(0);
+
+    await listAboutPagesAdmin({ page: 1, pageSize: 10 });
+
+    expect(m.prisma.aboutPage.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: {}, skip: 0, take: 10 }),
+    );
+  });
+});
+
+describe("listPublishedAboutPages", () => {
+  it("chỉ lấy bản PUBLISHED, sắp xếp mới nhất trước", async () => {
+    m.prisma.aboutPage.findMany.mockResolvedValue([aboutRow({ status: "PUBLISHED" })]);
+
+    await listPublishedAboutPages();
+
+    expect(m.prisma.aboutPage.findMany).toHaveBeenCalledWith({
+      where: { status: "PUBLISHED" },
+      orderBy: { createdAt: "desc" },
+    });
   });
 });

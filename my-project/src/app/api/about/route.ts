@@ -1,7 +1,7 @@
-import { getPublicAboutController } from "@/controllers/about.controller";
+import { listPublicAboutController } from "@/controllers/about.controller";
 import { handleController } from "@/lib/controller";
 
-/** GET /api/about — T11.2: trang Giới thiệu công khai (chỉ nội dung đã xuất bản). */
+/** GET /api/about — T11: danh sách bài viết Giới thiệu đã xuất bản cho khách. */
 export async function GET() {
-  return handleController(() => getPublicAboutController());
+  return handleController(() => listPublicAboutController());
 }

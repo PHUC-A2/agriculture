@@ -1,81 +1,101 @@
 import type { NextResponse } from "next/server";
-import { ok } from "@/lib/api-response";
+import { created, ok } from "@/lib/api-response";
 import { requireAdmin } from "@/lib/auth";
-import { readFileField, readFormField, type UploadFileInput } from "@/lib/form-data";
+import { readFileField, type UploadFileInput } from "@/lib/form-data";
 import { ServiceError } from "@/lib/service-error";
-import { readJsonBody, validate } from "@/lib/validation";
+import { readJsonBody, searchParamsToObject, validate } from "@/lib/validation";
 import {
-  getAdminAboutPage,
-  getPublicAboutPage,
-  publishAboutPage,
-  saveAboutDraft,
+  createAdminAboutPage,
+  deleteAdminAboutPage,
+  getAdminAboutPageById,
+  getPublicAboutPageBySlug,
+  listAdminAboutPages,
+  listPublicAboutPages,
   updateAdminAboutPage,
   uploadAboutContentImage,
-  type AdminAboutFiles,
 } from "@/services/about.service";
-import { aboutUpdateSchema } from "@/validators/about.schema";
+import {
+  aboutIdParamSchema,
+  aboutInputSchema,
+  aboutListQuerySchema,
+  aboutSlugParamSchema,
+  type AboutInput,
+} from "@/validators/about.schema";
 
 /**
- * Tầng Controller trang Giới thiệu (T11 — UC27).
- * Cập nhật nội dung hỗ trợ cả JSON lẫn multipart/form-data (kèm upload ảnh đại diện).
+ * Tầng Controller cho các bài viết trang Giới thiệu (T11 — UC27).
+ * Khu vực ADMIN CRUD đầy đủ cả bản nháp lẫn đã xuất bản; khu vực khách chỉ đọc bản đã xuất bản.
  */
 
-const ABOUT_FORM_FIELDS = ["title", "thumbnail", "content", "metaTitle", "metaDescription"] as const;
-
-async function readAboutPayload(
-  request: Request,
-): Promise<{ body: unknown; files: AdminAboutFiles }> {
-  const contentType = (request.headers.get("content-type") ?? "").toLowerCase();
-
-  if (contentType.includes("multipart/form-data")) {
-    const formData = await request.formData();
-    const body: Record<string, string> = {};
-    for (const field of ABOUT_FORM_FIELDS) {
-      const value = readFormField(formData, field);
-      if (value !== undefined) body[field] = value;
-    }
-    const thumbnail = await readFileField(formData, "thumbnailFile");
-    return { body, files: thumbnail ? { thumbnail } : {} };
-  }
-
-  return { body: await readJsonBody(request), files: {} };
-}
-
-/** GET /api/about — khách xem trang Giới thiệu (chỉ nội dung đã xuất bản). */
-export async function getPublicAboutController(): Promise<NextResponse> {
-  return ok(await getPublicAboutPage());
-}
-
-/** GET /api/admin/about — ADMIN đọc nội dung để chỉnh sửa (kể cả bản nháp). */
-export async function getAdminAboutController(): Promise<NextResponse> {
-  await requireAdmin();
-  return ok(await getAdminAboutPage());
-}
-
-/** PUT /api/admin/about — cập nhật nội dung (không đổi trạng thái xuất bản). */
-export async function updateAdminAboutController(request: Request): Promise<NextResponse> {
-  const admin = await requireAdmin();
-  const { body, files } = await readAboutPayload(request);
-  const result = validate(aboutUpdateSchema, body);
+function readAboutId(rawId: string): string {
+  const result = validate(aboutIdParamSchema, { id: rawId });
   if (!result.success) {
-    throw new ServiceError("Nội dung trang Giới thiệu không hợp lệ.", 422, result.fields);
+    throw new ServiceError("Mã bài viết không hợp lệ.", 422, result.fields);
   }
-  return ok(await updateAdminAboutPage(admin.id, result.data, files));
+  return result.data.id;
 }
 
-/** POST /api/admin/about/publish — xuất bản trang Giới thiệu. */
-export async function publishAboutController(): Promise<NextResponse> {
+async function readAboutInput(request: Request): Promise<AboutInput> {
+  const result = validate(aboutInputSchema, await readJsonBody(request));
+  if (!result.success) {
+    throw new ServiceError("Thông tin bài viết không hợp lệ.", 422, result.fields);
+  }
+  return result.data;
+}
+
+/** GET /api/about — danh sách bài viết Giới thiệu đã xuất bản cho khách. */
+export async function listPublicAboutController(): Promise<NextResponse> {
+  return ok(await listPublicAboutPages());
+}
+
+/** GET /api/about/[slug] — chi tiết một bài viết Giới thiệu cho khách. */
+export async function getPublicAboutController(rawSlug: string): Promise<NextResponse> {
+  const result = validate(aboutSlugParamSchema, { slug: rawSlug });
+  if (!result.success) {
+    throw new ServiceError("Đường dẫn bài viết không hợp lệ.", 422, result.fields);
+  }
+  return ok(await getPublicAboutPageBySlug(result.data.slug));
+}
+
+/** GET /api/admin/about — danh sách bài viết Giới thiệu (kể cả bản nháp) + tìm kiếm + phân trang. */
+export async function listAdminAboutController(request: Request): Promise<NextResponse> {
+  await requireAdmin();
+  const result = validate(aboutListQuerySchema, searchParamsToObject(new URL(request.url).searchParams));
+  if (!result.success) {
+    throw new ServiceError("Tham số tìm kiếm không hợp lệ.", 422, result.fields);
+  }
+  return ok(await listAdminAboutPages(result.data));
+}
+
+/** GET /api/admin/about/[id] — chi tiết một bài viết để chỉnh sửa (kể cả bản nháp). */
+export async function getAdminAboutController(rawId: string): Promise<NextResponse> {
+  await requireAdmin();
+  return ok(await getAdminAboutPageById(readAboutId(rawId)));
+}
+
+/** POST /api/admin/about — tạo bài viết Giới thiệu mới (nháp hoặc xuất bản). */
+export async function createAdminAboutController(request: Request): Promise<NextResponse> {
   const admin = await requireAdmin();
-  return ok(await publishAboutPage(admin.id));
+  return created(await createAdminAboutPage(admin.id, await readAboutInput(request)));
 }
 
-/** POST /api/admin/about/draft — lưu bản nháp trang Giới thiệu. */
-export async function draftAboutController(): Promise<NextResponse> {
+/** PUT /api/admin/about/[id] — cập nhật bài viết Giới thiệu. */
+export async function updateAdminAboutController(
+  request: Request,
+  rawId: string,
+): Promise<NextResponse> {
   const admin = await requireAdmin();
-  return ok(await saveAboutDraft(admin.id));
+  const id = readAboutId(rawId);
+  return ok(await updateAdminAboutPage(admin.id, id, await readAboutInput(request)));
 }
 
-/** POST /api/admin/about/images — upload ảnh chèn trong nội dung trình soạn thảo. */
+/** DELETE /api/admin/about/[id] — xóa bài viết Giới thiệu. */
+export async function deleteAdminAboutController(rawId: string): Promise<NextResponse> {
+  const admin = await requireAdmin();
+  return ok(await deleteAdminAboutPage(admin.id, readAboutId(rawId)));
+}
+
+/** POST /api/admin/about/images — upload ảnh (ảnh đại diện hoặc ảnh chèn trong nội dung). */
 export async function uploadAboutImageController(request: Request): Promise<NextResponse> {
   await requireAdmin();
   const formData = await request.formData();

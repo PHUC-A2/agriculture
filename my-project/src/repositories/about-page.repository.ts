@@ -1,16 +1,16 @@
-import type { AboutPage } from "@/generated/prisma/client";
+import type { AboutPage, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { AboutPageStatusCode } from "@/models/about.model";
 
 /**
- * Repository: truy vấn bảng `about_pages` (T11 — trang Giới thiệu).
+ * Repository: truy vấn bảng `about_pages` (T11 — nhiều bài viết trang Giới thiệu).
  *
- * BR-17: bảng chỉ tồn tại MỘT bản ghi duy nhất; mọi thao tác đọc/ghi đều nhắm vào
- * bản ghi đó, không tạo thêm dòng mới.
+ * Mỗi dòng là một bài viết có `slug` riêng; khu vực công khai chỉ đọc bản `PUBLISHED`.
  */
 
-/** Dữ liệu nội dung trang Giới thiệu (không gồm `status`). */
+/** Dữ liệu nội dung một bài viết Giới thiệu (không gồm `status`). */
 export type AboutPageContent = {
+  slug: string;
   title: string;
   thumbnail: string | null;
   content: string | null;
@@ -18,17 +18,13 @@ export type AboutPageContent = {
   metaDescription: string | null;
 };
 
-/** Lấy bản ghi trang Giới thiệu duy nhất (null nếu CSDL chưa có bản ghi nào). */
-export function findAboutPage(): Promise<AboutPage | null> {
-  return prisma.aboutPage.findFirst({ orderBy: { id: "asc" } });
-}
+export type AboutPageInput = AboutPageContent & { status?: AboutPageStatusCode };
 
-/** Tạo bản ghi trang Giới thiệu — chỉ dùng cho lần khởi tạo đầu tiên. */
-export function createAboutPage(
-  data: AboutPageContent & { status?: AboutPageStatusCode },
-): Promise<AboutPage> {
+/** Tạo một bài viết Giới thiệu mới (mặc định `DRAFT` khi không truyền status). */
+export function createAboutPage(data: AboutPageInput): Promise<AboutPage> {
   return prisma.aboutPage.create({
     data: {
+      slug: data.slug,
       title: data.title,
       thumbnail: data.thumbnail,
       content: data.content,
@@ -39,7 +35,7 @@ export function createAboutPage(
   });
 }
 
-/** Cập nhật bản ghi trang Giới thiệu theo khóa chính (KHÔNG tạo bản ghi mới). */
+/** Cập nhật một bài viết Giới thiệu theo khóa chính. */
 export function updateAboutPage(
   id: bigint,
   data: Partial<AboutPageContent> & { status?: AboutPageStatusCode },
@@ -47,20 +43,55 @@ export function updateAboutPage(
   return prisma.aboutPage.update({ where: { id }, data });
 }
 
-/**
- * Lấy bản ghi trang Giới thiệu duy nhất; nếu chưa có thì tạo một bản ghi `DRAFT` rỗng.
- * Đảm bảo mọi luồng nghiệp vụ luôn thao tác trên đúng một bản ghi (BR-17).
- */
-export async function getOrCreateAboutPage(): Promise<AboutPage> {
-  const existing = await findAboutPage();
-  if (existing) return existing;
+export function findAboutPageById(id: bigint): Promise<AboutPage | null> {
+  return prisma.aboutPage.findUnique({ where: { id } });
+}
 
-  return createAboutPage({
-    title: "",
-    thumbnail: null,
-    content: null,
-    metaTitle: null,
-    metaDescription: null,
-    status: "DRAFT",
+export function findAboutPageBySlug(slug: string): Promise<AboutPage | null> {
+  return prisma.aboutPage.findUnique({ where: { slug } });
+}
+
+export function deleteAboutPage(id: bigint): Promise<AboutPage> {
+  return prisma.aboutPage.delete({ where: { id } });
+}
+
+export type ListAboutPagesAdminParams = {
+  keyword?: string;
+  page: number;
+  pageSize: number;
+};
+
+/** Danh sách bài viết Giới thiệu (mọi trạng thái) kèm tìm kiếm + phân trang. */
+export async function listAboutPagesAdmin(
+  params: ListAboutPagesAdminParams,
+): Promise<{ items: AboutPage[]; total: number }> {
+  const where: Prisma.AboutPageWhereInput = params.keyword
+    ? {
+        OR: [
+          { title: { contains: params.keyword } },
+          { slug: { contains: params.keyword } },
+        ],
+      }
+    : {};
+  const skip = (params.page - 1) * params.pageSize;
+
+  const [items, total] = await prisma.$transaction([
+    prisma.aboutPage.findMany({
+      where,
+      orderBy: { updatedAt: "desc" },
+      skip,
+      take: params.pageSize,
+    }),
+    prisma.aboutPage.count({ where }),
+  ]);
+
+  return { items, total };
+}
+
+/** Danh sách bài viết Giới thiệu đã xuất bản cho khách (mới nhất trước). */
+export function listPublishedAboutPages(): Promise<AboutPage[]> {
+  return prisma.aboutPage.findMany({
+    where: { status: "PUBLISHED" },
+    orderBy: { createdAt: "desc" },
   });
 }

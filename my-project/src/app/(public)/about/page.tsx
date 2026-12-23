@@ -1,26 +1,19 @@
 import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Leaf, Mail, MapPin, Phone, ShieldCheck, Sparkles, Sprout, Truck } from "lucide-react";
+import { Leaf, Mail, MapPin, Phone, ShieldCheck, Sparkles, Sprout, Truck } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
-import { isRichTextEmpty, sanitizeRichTextHtml } from "@/lib/sanitize-html";
-import { getPublicAboutPage } from "@/services/about.service";
+import { formatDateTime } from "@/lib/utils";
+import { listPublicAboutPages } from "@/services/about.service";
 import { getWebsiteSettings } from "@/services/catalog.service";
-import { EmptyState, Skeleton, SkeletonText } from "@/components/ui";
+import { Breadcrumb, EmptyState, Skeleton } from "@/components/ui";
 import { ProductImage } from "@/components/products";
 
-const FALLBACK_TITLE = "Giới thiệu";
-
-/** T11.4 — SEO lấy từ `meta_title`/`meta_description` của bảng `about_pages`. */
-export async function generateMetadata(): Promise<Metadata> {
-  "use cache";
-  const page = await getPublicAboutPage();
-
-  return {
-    title: page.metaTitle?.trim() || page.title?.trim() || FALLBACK_TITLE,
-    description: page.metaDescription?.trim() || undefined,
-  };
-}
+/** T11.4 — Trang Giới thiệu: danh sách các bài viết đã xuất bản (BR-17, BR-18). */
+export const metadata: Metadata = {
+  title: "Giới thiệu",
+  description: "Câu chuyện, sứ mệnh và thông tin về cửa hàng nông sản địa phương.",
+};
 
 const FEATURES = [
   {
@@ -49,7 +42,6 @@ const FEATURES = [
   },
 ];
 
-/** T11.4 — Trang giới thiệu (nội dung có cấu trúc từ `about_pages`). */
 export default function AboutPage() {
   return (
     <Suspense fallback={<AboutSkeleton />}>
@@ -59,59 +51,41 @@ export default function AboutPage() {
 }
 
 async function AboutContent() {
-  const [page, settings] = await Promise.all([getPublicAboutPage(), getWebsiteSettings()]);
+  const [pages, settings] = await Promise.all([listPublicAboutPages(), getWebsiteSettings()]);
   const { siteName, contactPhone, contactEmail, contactAddress } = settings;
   const hasContact = Boolean(contactPhone || contactEmail || contactAddress);
 
-  // Làm sạch lần nữa ở khâu render phía server trước khi đưa vào DOM (BR-19).
-  const content = sanitizeRichTextHtml(page.content);
-  const title = page.title.trim() || FALLBACK_TITLE;
-
   return (
     <div className="mx-auto w-full max-w-page px-4 py-12">
-      <div className="mx-auto max-w-3xl">
+      <Breadcrumb items={[{ label: "Trang chủ", href: ROUTES.public.home }, { label: "Giới thiệu" }]} />
+
+      <div className="mx-auto mt-4 max-w-3xl">
         <h1 className="flex items-center gap-2 text-3xl font-bold text-text-primary">
           <Sparkles className="h-6 w-6 shrink-0 text-primary-600" aria-hidden="true" />
-          {title}
+          Giới thiệu
         </h1>
         <p className="mt-2 text-sm text-text-tertiary">{siteName}</p>
+        <p className="mt-4 text-sm leading-relaxed text-text-secondary">
+          Khám phá câu chuyện, sứ mệnh và những cam kết của chúng tôi dành cho khách hàng.
+        </p>
+      </div>
 
-        {page.published ? (
-          <>
-            {page.thumbnail && (
-              <div className="mt-6 overflow-hidden rounded-lg border border-border bg-surface shadow-card">
-                <ProductImage
-                  src={page.thumbnail}
-                  alt={title}
-                  className="aspect-[16/9] w-full object-cover"
-                />
-              </div>
-            )}
-            {!isRichTextEmpty(content) && (
-              <div
-                className="rich-text mt-6"
-                // Nội dung đã được làm sạch ở cả Service và khâu render (BR-19).
-                dangerouslySetInnerHTML={{ __html: content }}
-              />
-            )}
-          </>
+      <section className="mx-auto mt-8 max-w-3xl">
+        {pages.length > 0 ? (
+          <div className="grid gap-6 sm:grid-cols-2">
+            {pages.map((page) => (
+              <AboutArticleCard key={page.id} page={page} />
+            ))}
+          </div>
         ) : (
-          <div className="mt-6 rounded-lg border border-border bg-surface shadow-card">
+          <div className="rounded-lg border border-border bg-surface shadow-card">
             <EmptyState
               title="Nội dung đang được cập nhật"
               description="Thông tin giới thiệu sẽ sớm được bổ sung."
             />
           </div>
         )}
-
-        <Link
-          href={ROUTES.public.products}
-          className="mt-8 inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
-        >
-          Khám phá sản phẩm
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
-      </div>
+      </section>
 
       <section className="mx-auto mt-12 max-w-3xl">
         <h2 className="flex items-center gap-2 text-xl font-semibold text-text-primary md:text-2xl">
@@ -174,6 +148,38 @@ async function AboutContent() {
   );
 }
 
+function AboutArticleCard({
+  page,
+}: {
+  page: { slug: string; title: string; thumbnail: string | null; excerpt: string; updatedAt: string };
+}) {
+  return (
+    <Link
+      href={ROUTES.public.aboutDetail(page.slug)}
+      className="group flex flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-card transition-colors duration-150 hover:border-primary-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+    >
+      <div className="overflow-hidden border-b border-border">
+        <ProductImage
+          src={page.thumbnail}
+          alt={page.title}
+          className="aspect-[16/9] w-full object-cover transition-transform duration-200 group-hover:scale-105"
+        />
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        <h2 className="text-base font-semibold text-text-primary group-hover:text-primary-700">
+          {page.title}
+        </h2>
+        {page.excerpt && (
+          <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-text-secondary">{page.excerpt}</p>
+        )}
+        <span className="mt-auto pt-3 text-xs text-text-tertiary">
+          Cập nhật: {formatDateTime(page.updatedAt)}
+        </span>
+      </div>
+    </Link>
+  );
+}
+
 function FeatureCard({
   icon,
   title,
@@ -232,11 +238,13 @@ function ContactCard({
 function AboutSkeleton() {
   return (
     <div className="mx-auto w-full max-w-page px-4 py-12">
-      <div className="mx-auto max-w-3xl">
+      <Skeleton className="h-4 w-40" />
+      <div className="mx-auto mt-4 max-w-3xl">
         <Skeleton className="h-9 w-40" />
         <Skeleton className="mt-3 h-4 w-32" />
-        <div className="mt-6">
-          <SkeletonText lines={6} />
+        <div className="mt-8 grid gap-6 sm:grid-cols-2">
+          <Skeleton variant="rounded" className="h-56 w-full" />
+          <Skeleton variant="rounded" className="h-56 w-full" />
         </div>
       </div>
     </div>

@@ -1,15 +1,15 @@
 import {
-  getAdminAboutController,
-  updateAdminAboutController,
+  createAdminAboutController,
+  listAdminAboutController,
 } from "@/controllers/about.controller";
 import { handleController } from "@/lib/controller";
 
-/** GET /api/admin/about — T11.2: ADMIN đọc nội dung trang Giới thiệu (kể cả bản nháp). */
-export async function GET() {
-  return handleController(() => getAdminAboutController());
+/** GET /api/admin/about — T11: danh sách bài viết Giới thiệu (tìm kiếm + phân trang). */
+export async function GET(request: Request) {
+  return handleController(() => listAdminAboutController(request));
 }
 
-/** PUT /api/admin/about — T11.2: cập nhật nội dung (kèm upload ảnh đại diện). */
-export async function PUT(request: Request) {
-  return handleController(() => updateAdminAboutController(request));
+/** POST /api/admin/about — T11: tạo bài viết Giới thiệu mới (nháp hoặc xuất bản). */
+export async function POST(request: Request) {
+  return handleController(() => createAdminAboutController(request));
 }

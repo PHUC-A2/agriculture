@@ -9,6 +9,7 @@ export const ROUTES = {
     productDetail: (slug: string) => `/products/${slug}`,
     category: (slug: string) => `/categories/${slug}`,
     about: "/about",
+    aboutDetail: (slug: string) => `/about/${slug}`,
     contact: "/contact",
     cart: "/cart",
     uiKit: "/ui-kit",
@@ -44,6 +45,8 @@ export const ROUTES = {
     settingsWebsite: "/admin/settings/website",
     settingsPayment: "/admin/settings/payment",
     about: "/admin/about",
+    aboutNew: "/admin/about/new",
+    aboutEdit: (id: string) => `/admin/about/${id}`,
   },
 } as const;
 
@@ -52,8 +55,9 @@ export const ROUTES = {
  */
 export const API_ROUTES = {
   health: "/api/health",
-  /** T11 — trang Giới thiệu công khai (chỉ nội dung đã xuất bản). */
+  /** T11 — các bài viết Giới thiệu công khai (chỉ nội dung đã xuất bản). */
   about: "/api/about",
+  aboutDetail: (slug: string) => `/api/about/${slug}`,
   auth: {
     register: "/api/auth/register",
     login: "/api/auth/login",
@@ -110,8 +114,7 @@ export const API_ROUTES = {
     settingsWebsite: "/api/admin/settings/website",
     settingsPayment: "/api/admin/settings/payment",
     about: "/api/admin/about",
-    aboutPublish: "/api/admin/about/publish",
-    aboutDraft: "/api/admin/about/draft",
+    aboutItem: (id: string) => `/api/admin/about/${id}`,
     aboutImages: "/api/admin/about/images",
   },
 } as const;
