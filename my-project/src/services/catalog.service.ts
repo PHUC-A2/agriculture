@@ -42,6 +42,8 @@ const DEFAULT_SITE_NAME = "Nông sản địa phương";
 const SETTING_KEYS = {
   siteName: "site_name",
   siteLogo: "site_logo",
+  siteDescription: "site_description",
+  homeBanner: "home_banner",
   aboutContent: "about_content",
   contactPhone: "contact_phone",
   contactEmail: "contact_email",
@@ -126,6 +128,8 @@ export async function getWebsiteSettings(): Promise<WebsiteSettingsDto> {
   return {
     siteName: read(SETTING_KEYS.siteName) ?? DEFAULT_SITE_NAME,
     siteLogo: read(SETTING_KEYS.siteLogo),
+    siteDescription: read(SETTING_KEYS.siteDescription),
+    homeBanner: read(SETTING_KEYS.homeBanner),
     aboutContent: read(SETTING_KEYS.aboutContent),
     contactPhone: read(SETTING_KEYS.contactPhone),
     contactEmail: read(SETTING_KEYS.contactEmail),

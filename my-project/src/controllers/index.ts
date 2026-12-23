@@ -18,3 +18,7 @@ export * from "./admin-dashboard.controller";
 export * from "./admin-category.controller";
 export * from "./admin-product.controller";
 export * from "./admin-inventory.controller";
+export * from "./admin-order.controller";
+export * from "./admin-payment.controller";
+export * from "./admin-customer.controller";
+export * from "./admin-setting.controller";

@@ -1,7 +1,13 @@
 import { INVENTORY_CHANGE_TYPE_LABELS } from "@/constants/statuses";
-import type { OrderStatusCode, ProductStatusCode } from "@/constants/statuses";
+import type {
+  OrderStatusCode,
+  PaymentMethodCode,
+  PaymentStatusCode,
+  ProductStatusCode,
+  UserStatusCode,
+} from "@/constants/statuses";
 import type { ProductCategoryDto } from "@/models/catalog.model";
-import type { OrderSummaryDto } from "@/models/order.model";
+import type { OrderItemDto, OrderSummaryDto } from "@/models/order.model";
 
 /**
  * DTO nghiệp vụ cho khu vực quản trị (T08 — UC18–UC20).
@@ -112,4 +118,169 @@ export type InventoryHistoryDto = {
   orderCode: string | null;
   changedByName: string | null;
   createdAt: string;
+};
+
+// ---------------------------------------------------------------------------
+// T09 — Quản trị đơn hàng, thanh toán & khách hàng (UC21–UC23)
+// ---------------------------------------------------------------------------
+
+/** Khách hàng hiển thị kèm đơn hàng. */
+export type AdminOrderCustomerDto = {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+};
+
+export type AdminOrderStatusHistoryDto = {
+  id: string;
+  oldStatus: string | null;
+  newStatus: OrderStatusCode;
+  note: string | null;
+  changedByName: string | null;
+  createdAt: string;
+};
+
+export type AdminPaymentHistoryDto = {
+  id: string;
+  oldStatus: string | null;
+  newStatus: PaymentStatusCode;
+  action: string;
+  amount: number | null;
+  bankReference: string | null;
+  note: string | null;
+  changedByName: string | null;
+  createdAt: string;
+};
+
+/** Thông tin thanh toán của đơn nhìn từ quản trị (kèm snapshot ngân hàng + lịch sử xác nhận). */
+export type AdminOrderPaymentDto = {
+  id: string;
+  paymentMethod: PaymentMethodCode;
+  status: PaymentStatusCode;
+  amount: number;
+  transferContent: string;
+  qrCodeUrl: string | null;
+  bankReference: string | null;
+  paidAt: string | null;
+  confirmedByName: string | null;
+  bankCode: string | null;
+  bankName: string | null;
+  accountNumber: string | null;
+  accountName: string | null;
+  histories: AdminPaymentHistoryDto[];
+};
+
+export type AdminOrderListItemDto = {
+  id: string;
+  orderCode: string;
+  status: OrderStatusCode;
+  paymentMethod: PaymentMethodCode;
+  paymentStatus: PaymentStatusCode | null;
+  totalAmount: number;
+  itemCount: number;
+  totalQuantity: number;
+  createdAt: string;
+  customer: AdminOrderCustomerDto | null;
+  firstItemName: string | null;
+  firstItemImage: string | null;
+};
+
+export type AdminOrderDetailDto = {
+  id: string;
+  orderCode: string;
+  status: OrderStatusCode;
+  paymentMethod: PaymentMethodCode;
+  recipientName: string;
+  recipientPhone: string;
+  shippingAddress: string;
+  note: string | null;
+  subtotal: number;
+  shippingFee: number;
+  totalAmount: number;
+  createdAt: string;
+  confirmedAt: string | null;
+  deliveredAt: string | null;
+  cancelledAt: string | null;
+  customer: AdminOrderCustomerDto | null;
+  items: OrderItemDto[];
+  payment: AdminOrderPaymentDto | null;
+  statusHistory: AdminOrderStatusHistoryDto[];
+  /** Danh sách trạng thái mà ADMIN được phép chuyển tới (đã kiểm tra ở server). */
+  allowedTransitions: OrderStatusCode[];
+  canCancel: boolean;
+};
+
+export type AdminPaymentListItemDto = {
+  id: string;
+  orderId: string;
+  orderCode: string;
+  orderStatus: OrderStatusCode;
+  customerName: string | null;
+  paymentMethod: PaymentMethodCode;
+  amount: number;
+  status: PaymentStatusCode;
+  transferContent: string;
+  bankReference: string | null;
+  paidAt: string | null;
+  createdAt: string;
+};
+
+export type AdminCustomerListItemDto = {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  avatarUrl: string | null;
+  status: UserStatusCode;
+  emailVerified: boolean;
+  orderCount: number;
+  lastLoginAt: string | null;
+  createdAt: string;
+};
+
+export type AdminCustomerDetailDto = {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  avatarUrl: string | null;
+  status: UserStatusCode;
+  emailVerified: boolean;
+  lastLoginAt: string | null;
+  createdAt: string;
+  orderStats: {
+    total: number;
+    byStatus: Record<OrderStatusCode, number>;
+    totalSpent: number;
+  };
+  recentOrders: OrderSummaryDto[];
+};
+
+// ---------------------------------------------------------------------------
+// T10 — Cấu hình hệ thống (UC24–UC26)
+// ---------------------------------------------------------------------------
+
+/** Cấu hình website đọc/ghi ở khu vực quản trị (kèm người cập nhật gần nhất). */
+export type AdminWebsiteSettingsDto = {
+  siteName: string;
+  siteLogo: string | null;
+  siteDescription: string | null;
+  homeBanner: string | null;
+  aboutContent: string | null;
+  contactPhone: string | null;
+  contactEmail: string | null;
+  contactAddress: string | null;
+  footerContent: string | null;
+};
+
+/** Cấu hình thanh toán (ngân hàng nhận tiền + QR) — KHÔNG lộ ra Frontend công khai. */
+export type AdminPaymentSettingsDto = {
+  bankCode: string;
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+  transferPrefix: string;
+  qrEnabled: boolean;
+  updatedAt: string;
 };

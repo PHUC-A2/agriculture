@@ -1,5 +1,5 @@
 import type { OrderStatusCode } from "@/constants/statuses";
-import { buildTransferContent, buildVietQrUrl } from "@/lib/qr-payment";
+import { TRANSFER_CONTENT_PREFIX, buildTransferContent, buildVietQrUrl } from "@/lib/qr-payment";
 import { ServiceError } from "@/lib/service-error";
 import type {
   OrderDetailDto,
@@ -56,7 +56,7 @@ function encodeBankSnapshot(snapshot: BankSnapshot): string {
   return JSON.stringify(snapshot);
 }
 
-function decodeBankSnapshot(note: string | null): BankSnapshot | null {
+export function decodeBankSnapshot(note: string | null): BankSnapshot | null {
   if (!note) return null;
   try {
     const parsed = JSON.parse(note) as Partial<BankSnapshot>;
@@ -229,18 +229,25 @@ export async function createOrder(userId: string, input: CreateOrderInput): Prom
 
   for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt += 1) {
     const orderCode = await generateOrderCode(attempt);
-    const transferContent = buildTransferContent(orderCode);
 
-    let qrCodeUrl: string | null = null;
-    let paymentNote: string | null = null;
+    let setting = null;
+    let transferPrefix = TRANSFER_CONTENT_PREFIX;
     if (input.paymentMethod === "QR") {
-      const setting = await findCurrentPaymentSetting();
+      setting = await findCurrentPaymentSetting();
       if (!setting || !setting.qrEnabled) {
         throw new ServiceError(
           "Hệ thống chưa cấu hình tài khoản nhận chuyển khoản. Vui lòng chọn thanh toán khi nhận hàng (COD).",
           409,
         );
       }
+      transferPrefix = setting.transferPrefix || TRANSFER_CONTENT_PREFIX;
+    }
+
+    const transferContent = buildTransferContent(orderCode, transferPrefix);
+
+    let qrCodeUrl: string | null = null;
+    let paymentNote: string | null = null;
+    if (setting) {
       qrCodeUrl = buildVietQrUrl({
         bankCode: setting.bankCode,
         accountNumber: setting.accountNumber,

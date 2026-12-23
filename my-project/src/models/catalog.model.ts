@@ -51,6 +51,8 @@ export type ProductDetailDto = ProductSummaryDto & {
 export type WebsiteSettingsDto = {
   siteName: string;
   siteLogo: string | null;
+  siteDescription: string | null;
+  homeBanner: string | null;
   aboutContent: string | null;
   contactPhone: string | null;
   contactEmail: string | null;

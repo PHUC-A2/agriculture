@@ -17,3 +17,7 @@ export * from "./admin-dashboard.service";
 export * from "./admin-category.service";
 export * from "./admin-product.service";
 export * from "./admin-inventory.service";
+export * from "./admin-order.service";
+export * from "./admin-payment.service";
+export * from "./admin-customer.service";
+export * from "./admin-setting.service";

@@ -14,7 +14,11 @@ export async function SiteHeader() {
   const [settings, user] = await Promise.all([getWebsiteSettings(), getCurrentSessionUser()]);
 
   return (
-    <Header siteName={settings.siteName} user={user ? { name: user.fullName, role: user.role } : null} />
+    <Header
+      siteName={settings.siteName}
+      siteLogo={settings.siteLogo}
+      user={user ? { name: user.fullName, role: user.role } : null}
+    />
   );
 }
 

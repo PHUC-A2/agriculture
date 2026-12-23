@@ -18,6 +18,7 @@ import { ROUTES } from "@/constants/routes";
 import { cn } from "@/lib/utils";
 import { Drawer, Dropdown, SearchInput } from "@/components/ui";
 import { useCart } from "@/components/cart";
+import { ProductImage } from "@/components/products";
 import { useLogout } from "@/hooks";
 
 export interface HeaderUser {
@@ -28,6 +29,8 @@ export interface HeaderUser {
 export interface HeaderProps {
   /** Tên hiển thị của website (lấy từ website_settings). */
   siteName?: string;
+  /** Logo website (lấy từ website_settings); null thì dùng biểu tượng mặc định. */
+  siteLogo?: string | null;
   /** Người dùng đang đăng nhập, null nếu là khách. */
   user?: HeaderUser | null;
 }
@@ -50,7 +53,7 @@ function navItemClass(active: boolean): string {
 }
 
 /** Header công khai: logo trái, nav giữa, tìm kiếm + giỏ hàng + tài khoản phải. */
-export function Header({ siteName = "Nông sản địa phương", user = null }: HeaderProps) {
+export function Header({ siteName = "Nông sản địa phương", siteLogo = null, user = null }: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { itemCount, openDrawer } = useCart();
@@ -86,9 +89,17 @@ export function Header({ siteName = "Nông sản địa phương", user = null }
           href={ROUTES.public.home}
           className="flex shrink-0 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600 text-white">
-            <Leaf className="h-5 w-5" aria-hidden="true" />
-          </span>
+          {siteLogo ? (
+            <ProductImage
+              src={siteLogo}
+              alt={siteName}
+              className="h-9 w-9 rounded-lg border border-border object-cover"
+            />
+          ) : (
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600 text-white">
+              <Leaf className="h-5 w-5" aria-hidden="true" />
+            </span>
+          )}
           <span className="hidden text-base font-semibold text-text-primary sm:block">{siteName}</span>
         </Link>
 

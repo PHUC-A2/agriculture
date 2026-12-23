@@ -1,4 +1,4 @@
-import type { User } from "@/generated/prisma/client";
+import type { Prisma, User } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -87,4 +87,68 @@ export function updateUserProfile(id: string, data: UpdateUserProfileData): Prom
       ...(data.avatarUrl === undefined ? {} : { avatarUrl: data.avatarUrl }),
     },
   });
+}
+
+/** Danh sách khách hàng cho quản trị kèm số đơn đã phát sinh (T09.3). */
+const CUSTOMER_LIST_SELECT = {
+  id: true,
+  fullName: true,
+  email: true,
+  phone: true,
+  avatarUrl: true,
+  status: true,
+  emailVerifiedAt: true,
+  createdAt: true,
+  lastLoginAt: true,
+  _count: { select: { orders: true } },
+} satisfies Prisma.UserSelect;
+
+export type CustomerListRecord = Prisma.UserGetPayload<{ select: typeof CUSTOMER_LIST_SELECT }>;
+
+export type ListCustomersParams = {
+  keyword?: string;
+  status?: User["status"];
+  page: number;
+  pageSize: number;
+};
+
+/**
+ * T09.3 — Danh sách khách hàng (chỉ role USER) tìm theo tên/email/SĐT, phân trang.
+ * Tuyệt đối không trả về `passwordHash`/token.
+ */
+export async function listCustomersAdmin(
+  params: ListCustomersParams,
+): Promise<{ items: CustomerListRecord[]; total: number }> {
+  const where: Prisma.UserWhereInput = {
+    role: "USER",
+    ...(params.status ? { status: params.status } : {}),
+    ...(params.keyword
+      ? {
+          OR: [
+            { fullName: { contains: params.keyword } },
+            { email: { contains: params.keyword } },
+            { phone: { contains: params.keyword } },
+          ],
+        }
+      : {}),
+  };
+  const skip = (params.page - 1) * params.pageSize;
+
+  const [items, total] = await prisma.$transaction([
+    prisma.user.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip,
+      take: params.pageSize,
+      select: CUSTOMER_LIST_SELECT,
+    }),
+    prisma.user.count({ where }),
+  ]);
+
+  return { items, total };
+}
+
+/** T09.3 — Đổi trạng thái tài khoản khách hàng (`ACTIVE`/`LOCKED`). */
+export function updateUserStatus(id: string, status: User["status"]): Promise<User> {
+  return prisma.user.update({ where: { id }, data: { status } });
 }

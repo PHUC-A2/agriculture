@@ -55,6 +55,13 @@ async function HomeContent() {
                 Câu chuyện của chúng tôi
               </Link>
             </div>
+            {settings.homeBanner ? (
+              <ProductImage
+                src={settings.homeBanner}
+                alt={`Banner ${settings.siteName}`}
+                className="mt-8 h-48 w-full rounded-xl border border-border object-cover md:h-64"
+              />
+            ) : null}
           </div>
         </div>
       </section>

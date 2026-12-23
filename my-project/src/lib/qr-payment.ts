@@ -7,10 +7,11 @@ export const TRANSFER_CONTENT_PREFIX = "THANHTOAN";
 
 /**
  * Sinh nội dung chuyển khoản từ mã đơn (USER không được tự sửa số tiền).
+ * `prefix` lấy từ cấu hình `payment_settings.transfer_prefix`; mặc định `THANHTOAN`.
  * Ví dụ: orderCode = "NS202612230001" -> "THANHTOAN NS202612230001"
  */
-export function buildTransferContent(orderCode: string): string {
-  return `${TRANSFER_CONTENT_PREFIX} ${orderCode}`.trim();
+export function buildTransferContent(orderCode: string, prefix: string = TRANSFER_CONTENT_PREFIX): string {
+  return `${prefix} ${orderCode}`.trim();
 }
 
 export type VietQrInput = {

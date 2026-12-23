@@ -282,6 +282,14 @@ const websiteSettings: Array<{ key: string; value: string }> = [
   { key: "site_name", value: "Nông sản địa phương" },
   { key: "site_logo", value: image("green leaf logo for local agriculture shop, minimalist", "square") },
   {
+    key: "site_description",
+    value: "Nông sản địa phương tươi ngon, rõ nguồn gốc — kết nối nông trại đến bàn ăn.",
+  },
+  {
+    key: "home_banner",
+    value: image("wide banner of fresh local farm produce at sunrise, vibrant green fields", "landscape_4_3"),
+  },
+  {
     key: "about_content",
     value:
       "Chúng tôi kết nối người tiêu dùng với nông sản địa phương tươi ngon, rõ nguồn gốc. Mỗi sản phẩm đều được tuyển chọn trực tiếp từ các vùng trồng và hộ sản xuất uy tín, góp phần nâng cao giá trị nông sản Việt.",
