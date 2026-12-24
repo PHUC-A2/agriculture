@@ -34,8 +34,17 @@ function getTransporter(): Transporter {
   return cachedTransporter;
 }
 
+/**
+ * Địa chỉ gửi (From) hợp lệ cho SMTP.
+ * Gmail/SMTP từ chối khi From không chứa email (lỗi `EENVELOPE: Invalid sender`), nên nếu
+ * `SMTP_FROM` chỉ là tên hiển thị thì ghép với tài khoản xác thực `SMTP_USER`.
+ */
 function getFromAddress(): string {
-  return getEnv("SMTP_FROM") ?? "Nông sản địa phương";
+  const configured = getEnv("SMTP_FROM");
+  const user = getEnv("SMTP_USER");
+  if (configured?.includes("@")) return configured;
+  const displayName = configured ?? "Nông sản địa phương";
+  return user ? `"${displayName}" <${user}>` : displayName;
 }
 
 export type SendMailInput = {

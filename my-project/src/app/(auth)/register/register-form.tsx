@@ -75,6 +75,10 @@ export function RegisterForm() {
           : "Tài khoản đã được tạo nhưng chưa gửi được email xác minh. Bạn có thể gửi lại ở bước sau.",
       });
 
+      // Xóa sạch biểu mẫu sau khi đăng ký thành công để lần sau không dính lại dữ liệu cũ.
+      setValues(INITIAL_VALUES);
+      setErrors({});
+
       const params = new URLSearchParams({ email: parsed.data.email });
       if (result.verificationToken) {
         params.set("token", result.verificationToken);
