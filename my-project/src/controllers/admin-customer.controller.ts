@@ -4,13 +4,16 @@ import { requireAdmin } from "@/lib/auth";
 import { ServiceError } from "@/lib/service-error";
 import { readJsonBody, searchParamsToObject, validate } from "@/lib/validation";
 import {
+  deleteAdminCustomer,
   getAdminCustomerDetail,
   listAdminCustomers,
+  updateAdminCustomer,
   updateCustomerStatus,
 } from "@/services/admin-customer.service";
 import {
   adminCustomerListQuerySchema,
   customerStatusUpdateSchema,
+  customerUpdateSchema,
   userIdParamSchema,
 } from "@/validators/admin-order.schema";
 
@@ -58,4 +61,24 @@ export async function updateCustomerStatusController(
     throw new ServiceError("Trạng thái tài khoản không hợp lệ.", 422, result.fields);
   }
   return ok(await updateCustomerStatus(admin.id, id, result.data));
+}
+
+/** PATCH /api/admin/users/[id] — sửa hồ sơ khách hàng (họ tên, email, SĐT). */
+export async function updateAdminCustomerController(
+  request: Request,
+  rawId: string,
+): Promise<NextResponse> {
+  const admin = await requireAdmin();
+  const id = readUserId(rawId);
+  const result = validate(customerUpdateSchema, await readJsonBody(request));
+  if (!result.success) {
+    throw new ServiceError("Thông tin khách hàng không hợp lệ.", 422, result.fields);
+  }
+  return ok(await updateAdminCustomer(admin.id, id, result.data));
+}
+
+/** DELETE /api/admin/users/[id] — xóa hẳn tài khoản khách hàng chưa có đơn hàng. */
+export async function deleteAdminCustomerController(rawId: string): Promise<NextResponse> {
+  const admin = await requireAdmin();
+  return ok(await deleteAdminCustomer(admin.id, readUserId(rawId)));
 }

@@ -79,10 +79,8 @@ export function RegisterForm() {
       setValues(INITIAL_VALUES);
       setErrors({});
 
+      // Chỉ chuyển kèm email; KHÔNG truyền token OTP để buộc người dùng tự nhập mã xác minh.
       const params = new URLSearchParams({ email: parsed.data.email });
-      if (result.verificationToken) {
-        params.set("token", result.verificationToken);
-      }
       router.push(`${ROUTES.auth.verifyEmail}?${params.toString()}`);
     } catch (error) {
       if (error instanceof ApiClientError) {

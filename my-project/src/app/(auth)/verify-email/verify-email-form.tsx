@@ -7,9 +7,13 @@ import { Check, Mail, MailCheck, RotateCcw, ShieldCheck } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { verifyEmailSchema } from "@/validators/auth.schema";
-import { Button, Input, useToast } from "@/components/ui";
+import { Button, Input, Spinner, useToast } from "@/components/ui";
 
 const RESEND_COOLDOWN_SECONDS = 60;
+/** Trễ trước khi tự động xác minh khi mở liên kết email (tránh xác minh/nhảy trang quá nhanh). */
+const AUTO_VERIFY_DELAY_MS = 2000;
+/** Trễ trước khi chuyển sang trang đăng nhập để kịp đọc thông báo thành công. */
+const REDIRECT_DELAY_MS = 2000;
 
 /**
  * Biểu mẫu xác minh email bằng mã OTP 6 chữ số (UC02).
@@ -22,19 +26,23 @@ export function VerifyEmailForm() {
 
   const initialEmail = searchParams.get("email") ?? "";
   const initialToken = searchParams.get("token") ?? "";
+  const isAutoVerifyLink = /^\d{6}$/.test(initialToken);
 
   const [email, setEmail] = useState(initialEmail);
-  const [token, setToken] = useState(/^\d{6}$/.test(initialToken) ? initialToken : "");
+  const [token, setToken] = useState(isAutoVerifyLink ? initialToken : "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [resending, setResending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  const [autoVerifying, setAutoVerifying] = useState(Boolean(initialEmail && isAutoVerifyLink));
   const autoVerifiedRef = useRef(false);
 
-  // Gọi API xác minh nhưng KHÔNG chạm vào state của component — nhờ đó có thể gọi an toàn
+  // Gọi API xác minh và trả kết quả cho caller tự cập nhật state — nhờ đó gọi an toàn
   // trong effect tự động xác minh khi mở liên kết email mà không gây cascading render.
   const submitVerification = useCallback(
-    async (values: { email: string; token: string }): Promise<Record<string, string>> => {
+    async (
+      values: { email: string; token: string },
+    ): Promise<{ ok: boolean; fields: Record<string, string> }> => {
       try {
         await apiRequest<{ message: string }>(API_ROUTES.auth.verifyEmail, {
           method: "POST",
@@ -45,15 +53,16 @@ export function VerifyEmailForm() {
           title: "Xác minh thành công",
           description: "Email đã được xác minh. Bạn có thể đăng nhập ngay bây giờ.",
         });
-        router.push(ROUTES.auth.login);
-        return {};
+        // Giữ thông báo thành công một chút rồi mới chuyển sang trang đăng nhập.
+        window.setTimeout(() => router.push(ROUTES.auth.login), REDIRECT_DELAY_MS);
+        return { ok: true, fields: {} };
       } catch (error) {
         if (error instanceof ApiClientError) {
           toast({ variant: "error", title: "Xác minh thất bại", description: error.message });
-          return error.fieldErrors();
+          return { ok: false, fields: error.fieldErrors() };
         }
         toast({ variant: "error", title: "Xác minh thất bại", description: "Đã xảy ra lỗi. Vui lòng thử lại." });
-        return {};
+        return { ok: false, fields: {} };
       }
     },
     [router, toast],
@@ -63,7 +72,16 @@ export function VerifyEmailForm() {
     if (autoVerifiedRef.current) return;
     if (!email || !/^\d{6}$/.test(initialToken)) return;
     autoVerifiedRef.current = true;
-    void submitVerification({ email, token: initialToken });
+    // Trễ một chút để người dùng kịp thấy mã đã được điền trước khi hệ thống xác minh.
+    const timer = window.setTimeout(() => {
+      void submitVerification({ email, token: initialToken }).then(({ ok, fields }) => {
+        if (!ok) {
+          setErrors(fields);
+          setAutoVerifying(false);
+        }
+      });
+    }, AUTO_VERIFY_DELAY_MS);
+    return () => window.clearTimeout(timer);
   }, [email, initialToken, submitVerification]);
 
   useEffect(() => {
@@ -87,8 +105,8 @@ export function VerifyEmailForm() {
     }
 
     setSubmitting(true);
-    void submitVerification(parsed.data).then((fieldErrors) => {
-      setErrors(fieldErrors);
+    void submitVerification(parsed.data).then(({ fields }) => {
+      setErrors(fields);
       setSubmitting(false);
     });
   };
@@ -131,11 +149,19 @@ export function VerifyEmailForm() {
         </p>
       </div>
 
+      {autoVerifying && (
+        <div className="flex items-center justify-center gap-2 rounded-lg border border-border bg-primary-50 px-4 py-3 text-sm text-primary-700">
+          <Spinner size="sm" label="Đang xác minh email" />
+          Đang xác minh email, vui lòng đợi trong giây lát...
+        </div>
+      )}
+
       <form className="space-y-4" onSubmit={handleSubmit} noValidate>
         <Input
           label="Email"
           type="email"
           required
+          disabled={autoVerifying}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           error={errors.email}
@@ -146,6 +172,7 @@ export function VerifyEmailForm() {
         <Input
           label="Mã xác minh"
           required
+          disabled={autoVerifying}
           value={token}
           onChange={(event) => setToken(event.target.value.replace(/\D/g, "").slice(0, 6))}
           error={errors.token}
@@ -160,6 +187,7 @@ export function VerifyEmailForm() {
           type="submit"
           fullWidth
           isLoading={submitting}
+          disabled={autoVerifying}
           leftIcon={<Check className="h-4 w-4" aria-hidden="true" />}
         >
           Xác minh
@@ -173,7 +201,7 @@ export function VerifyEmailForm() {
           size="sm"
           onClick={handleResend}
           isLoading={resending}
-          disabled={cooldown > 0}
+          disabled={cooldown > 0 || autoVerifying}
           leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
         >
           {cooldown > 0 ? `Gửi lại sau ${cooldown}s` : "Gửi lại email xác minh"}

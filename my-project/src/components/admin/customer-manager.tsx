@@ -36,7 +36,7 @@ const STATUS_OPTIONS = [
 
 /**
  * Quản lý khách hàng (T09.3 — UC23): danh sách tài khoản USER + tìm kiếm/lọc/phân trang.
- * Chi tiết và thao tác khóa/mở khóa nằm ở trang riêng `/admin/users/[id]`.
+ * Chi tiết, sửa hồ sơ và khóa/mở khóa/xóa tài khoản nằm ở trang riêng `/admin/users/[id]`.
  */
 export function CustomerManager() {
   const router = useRouter();
@@ -80,7 +80,7 @@ export function CustomerManager() {
           Quản lý khách hàng
         </h1>
         <p className="mt-1 text-sm text-text-tertiary">
-          Xem hồ sơ, lịch sử mua hàng và khóa/mở khóa tài khoản khách hàng.
+          Xem hồ sơ, lịch sử mua hàng, sửa thông tin và khóa/mở khóa/xóa tài khoản khách hàng.
         </p>
       </div>
 

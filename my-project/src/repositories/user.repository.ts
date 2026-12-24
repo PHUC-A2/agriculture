@@ -152,3 +152,51 @@ export async function listCustomersAdmin(
 export function updateUserStatus(id: string, status: User["status"]): Promise<User> {
   return prisma.user.update({ where: { id }, data: { status } });
 }
+
+export type UpdateCustomerAccountData = {
+  fullName: string;
+  email: string;
+  /** `undefined` ⇒ giữ nguyên; `null` ⇒ xóa số điện thoại. */
+  phone?: string | null;
+  /** `true` khi email thay đổi ⇒ buộc xác minh lại (`email_verified_at = null`). */
+  resetEmailVerification?: boolean;
+};
+
+/**
+ * T09.3 — ADMIN cập nhật hồ sơ khách hàng.
+ * KHÔNG bao giờ đụng tới `role` và `passwordHash`.
+ */
+export function updateCustomerAccount(
+  id: string,
+  data: UpdateCustomerAccountData,
+): Promise<User> {
+  return prisma.user.update({
+    where: { id },
+    data: {
+      fullName: data.fullName,
+      email: data.email,
+      phone: data.phone ?? null,
+      ...(data.resetEmailVerification ? { emailVerifiedAt: null } : {}),
+    },
+  });
+}
+
+/**
+ * T09.3 — Xóa cứng tài khoản khách hàng cùng dữ liệu phụ thuộc trong một giao dịch.
+ *
+ * Phải xóa trước các bảng có khóa ngoại `ON DELETE RESTRICT`: dòng giỏ hàng, giỏ hàng,
+ * địa chỉ, phiên đăng nhập và token xác minh/khôi phục mật khẩu — nếu không MySQL sẽ
+ * từ chối xóa `users`. Chỉ được gọi khi khách hàng chưa phát sinh đơn hàng
+ * (Service kiểm tra và chặn trước).
+ */
+export async function deleteCustomerAccount(id: string): Promise<void> {
+  await prisma.$transaction([
+    prisma.cartItem.deleteMany({ where: { cart: { userId: id } } }),
+    prisma.cart.deleteMany({ where: { userId: id } }),
+    prisma.address.deleteMany({ where: { userId: id } }),
+    prisma.userSession.deleteMany({ where: { userId: id } }),
+    prisma.emailVerificationToken.deleteMany({ where: { userId: id } }),
+    prisma.passwordResetToken.deleteMany({ where: { userId: id } }),
+    prisma.user.delete({ where: { id } }),
+  ]);
+}

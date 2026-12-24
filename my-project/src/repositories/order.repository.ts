@@ -230,6 +230,11 @@ export async function countOrdersByStatusForUser(
   return new Map(groups.map((group) => [group.status, group._count._all]));
 }
 
+/** Đếm tổng số đơn của một người dùng (T09.3 — chặn xóa khách hàng đã có giao dịch). */
+export function countOrdersForUser(userId: string): Promise<number> {
+  return prisma.order.count({ where: { userId } });
+}
+
 /** T08.1 — Đếm toàn bộ đơn hàng theo từng trạng thái (dashboard quản trị). */
 export async function countAllOrdersByStatus(): Promise<Map<OrderStatus, number>> {
   const groups = await prisma.order.groupBy({ by: ["status"], _count: { _all: true } });

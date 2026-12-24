@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Check, Lock, RotateCcw, Unlock, UserCircle, X } from "lucide-react";
+import { ArrowLeft, Check, Lock, Pencil, RotateCcw, Trash2, Unlock, UserCircle, X } from "lucide-react";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { ORDER_STATUS_LABELS } from "@/constants/statuses";
-import { apiRequest, getErrorMessage } from "@/lib/api-client";
+import { ApiClientError, apiRequest, getErrorMessage } from "@/lib/api-client";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 import type { AdminCustomerDetailDto } from "@/models/admin.model";
 import {
@@ -18,6 +18,7 @@ import {
   CardHeader,
   CardTitle,
   EmptyState,
+  Input,
   Modal,
   Skeleton,
   StatusBadge,
@@ -39,7 +40,7 @@ export interface CustomerDetailAdminProps {
 
 /**
  * Hồ sơ khách hàng phía quản trị (T09.3 — UC23):
- * thông tin tài khoản, thống kê đơn hàng, đơn gần đây và khóa/mở khóa tài khoản.
+ * thông tin tài khoản, thống kê đơn hàng, đơn gần đây, sửa hồ sơ, khóa/mở khóa và xóa tài khoản.
  */
 export function CustomerDetailAdmin({ userId }: CustomerDetailAdminProps) {
   const router = useRouter();
@@ -52,6 +53,14 @@ export function CustomerDetailAdmin({ userId }: CustomerDetailAdminProps) {
   const [statusOpen, setStatusOpen] = useState(false);
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({ fullName: "", email: "", phone: "" });
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -106,6 +115,66 @@ export function CustomerDetailAdmin({ userId }: CustomerDetailAdminProps) {
     }
   };
 
+  const openEdit = () => {
+    if (!customer) return;
+    setForm({
+      fullName: customer.fullName,
+      email: customer.email,
+      phone: customer.phone ?? "",
+    });
+    setFieldErrors({});
+    setEditOpen(true);
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    setFieldErrors({});
+    try {
+      const updated = await apiRequest<AdminCustomerDetailDto>(API_ROUTES.admin.user(userId), {
+        method: "PATCH",
+        body: {
+          fullName: form.fullName.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+        },
+      });
+      setCustomer(updated);
+      setEditOpen(false);
+      toast({ variant: "success", title: "Đã cập nhật khách hàng" });
+    } catch (err) {
+      if (err instanceof ApiClientError) setFieldErrors(err.fieldErrors());
+      toast({
+        variant: "error",
+        title: "Không thể cập nhật khách hàng",
+        description: getErrorMessage(err),
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    try {
+      await apiRequest(API_ROUTES.admin.user(userId), { method: "DELETE" });
+      toast({
+        variant: "success",
+        title: "Đã xóa khách hàng",
+        description: "Tài khoản đã được xóa khỏi hệ thống.",
+      });
+      setDeleteOpen(false);
+      router.push(ROUTES.admin.users);
+    } catch (err) {
+      toast({
+        variant: "error",
+        title: "Không thể xóa khách hàng",
+        description: getErrorMessage(err),
+      });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="space-y-4">
@@ -115,7 +184,6 @@ export function CustomerDetailAdmin({ userId }: CustomerDetailAdminProps) {
       </div>
     );
   }
-
   if (error || !customer) {
     return (
       <Card>
@@ -137,6 +205,7 @@ export function CustomerDetailAdmin({ userId }: CustomerDetailAdminProps) {
   }
 
   const isActive = customer.status === "ACTIVE";
+  const hasOrders = customer.orderStats.total > 0;
 
   return (
     <div className="space-y-6">
@@ -160,19 +229,42 @@ export function CustomerDetailAdmin({ userId }: CustomerDetailAdminProps) {
               <p className="mt-1 text-sm text-text-tertiary">{customer.email}</p>
             </div>
           </div>
-          <Button
-            variant={isActive ? "danger" : "primary"}
-            onClick={openStatusChange}
-            leftIcon={
-              isActive ? (
-                <Lock className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Unlock className="h-4 w-4" aria-hidden="true" />
-              )
-            }
-          >
-            {isActive ? "Khóa tài khoản" : "Mở khóa tài khoản"}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              onClick={openEdit}
+              leftIcon={<Pencil className="h-4 w-4" aria-hidden="true" />}
+            >
+              Sửa
+            </Button>
+            <Button
+              variant={isActive ? "danger" : "primary"}
+              onClick={openStatusChange}
+              leftIcon={
+                isActive ? (
+                  <Lock className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Unlock className="h-4 w-4" aria-hidden="true" />
+                )
+              }
+            >
+              {isActive ? "Khóa tài khoản" : "Mở khóa tài khoản"}
+            </Button>
+            <Button
+              variant="outline"
+              className="border-error/40 text-error hover:border-error hover:bg-error/5 hover:text-error"
+              onClick={() => setDeleteOpen(true)}
+              disabled={hasOrders}
+              title={
+                hasOrders
+                  ? "Khách hàng đã có đơn hàng nên không thể xóa; chỉ có thể khóa tài khoản."
+                  : undefined
+              }
+              leftIcon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
+            >
+              Xóa
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -338,6 +430,87 @@ export function CustomerDetailAdmin({ userId }: CustomerDetailAdminProps) {
           onChange={(event) => setNote(event.target.value)}
           rows={3}
         />
+      </Modal>
+
+      <Modal
+        open={editOpen}
+        onClose={() => (saving ? undefined : setEditOpen(false))}
+        title="Sửa thông tin khách hàng"
+        description="Cập nhật họ tên, email và số điện thoại. Đổi email sẽ yêu cầu khách hàng xác minh lại."
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => setEditOpen(false)}
+              disabled={saving}
+              leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
+            >
+              Hủy
+            </Button>
+            <Button
+              isLoading={saving}
+              onClick={() => void handleSave()}
+              leftIcon={<Check className="h-4 w-4" aria-hidden="true" />}
+            >
+              Lưu thay đổi
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <Input
+            label="Họ và tên"
+            value={form.fullName}
+            error={fieldErrors.fullName}
+            onChange={(event) => setForm((prev) => ({ ...prev, fullName: event.target.value }))}
+          />
+          <Input
+            label="Email"
+            type="email"
+            value={form.email}
+            error={fieldErrors.email}
+            onChange={(event) => setForm((prev) => ({ ...prev, email: event.target.value }))}
+          />
+          <Input
+            label="Số điện thoại"
+            value={form.phone}
+            error={fieldErrors.phone}
+            hint="Để trống nếu chưa có số điện thoại."
+            onChange={(event) => setForm((prev) => ({ ...prev, phone: event.target.value }))}
+          />
+        </div>
+      </Modal>
+
+      <Modal
+        open={deleteOpen}
+        onClose={() => (deleting ? undefined : setDeleteOpen(false))}
+        title="Xóa tài khoản khách hàng"
+        description={`Tài khoản ${customer.email} và toàn bộ dữ liệu liên quan sẽ bị xóa vĩnh viễn khỏi hệ thống. Hành động này không thể hoàn tác.`}
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => setDeleteOpen(false)}
+              disabled={deleting}
+              leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
+            >
+              Hủy
+            </Button>
+            <Button
+              variant="danger"
+              isLoading={deleting}
+              onClick={() => void handleDelete()}
+              leftIcon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
+            >
+              Xóa khỏi hệ thống
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-text-secondary">
+          Chỉ có thể xóa khách hàng chưa phát sinh đơn hàng. Nếu khách đã có giao dịch, hãy khóa tài
+          khoản để bảo toàn lịch sử đơn hàng và doanh thu.
+        </p>
       </Modal>
     </div>
   );

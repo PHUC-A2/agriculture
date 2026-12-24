@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { apiRequest, getErrorMessage } from "@/lib/api-client";
 import { useToast } from "@/components/ui";
@@ -10,11 +9,12 @@ import { useToast } from "@/components/ui";
  * Đăng xuất dùng chung cho mọi khu vực (Header công khai, Sidebar quản trị...).
  *
  * Luôn gọi `POST /api/auth/logout` để server thu hồi phiên trong CSDL và xóa cookie
- * HttpOnly (`la_access_token`, `la_refresh_token`). Chỉ điều hướng về trang chủ khi
- * máy chủ xác nhận thành công, tránh trường hợp cookie còn sót lại gây "vẫn còn phiên".
+ * HttpOnly (`la_access_token`, `la_refresh_token`). Sau khi máy chủ xác nhận, điều hướng
+ * bằng `window.location.href` (tải lại toàn trang) thay vì `router.push` — Next.js bảo toàn
+ * state/UI cũ giữa các điều hướng kể cả khi trạng thái đăng nhập đổi, nên chỉ tải lại toàn
+ * trang mới đảm bảo Header đọc lại phiên và hiển thị trạng thái đã đăng xuất ngay.
  */
 export function useLogout() {
-  const router = useRouter();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
 
@@ -30,8 +30,8 @@ export function useLogout() {
     }
 
     toast({ variant: "success", title: "Đã đăng xuất", description: "Hẹn gặp lại bạn!" });
-    router.replace(ROUTES.public.home);
-    router.refresh();
+    // Tải lại toàn trang để xóa state phía client và đọc lại phiên đã bị thu hồi.
+    window.location.href = ROUTES.public.home;
   };
 
   return { logout, loading };

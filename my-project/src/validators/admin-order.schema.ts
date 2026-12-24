@@ -1,6 +1,8 @@
 import { z } from "zod";
+import { emailSchema } from "@/validators/auth.schema";
 import { paginationQuerySchema } from "@/validators/catalog.schema";
 import { ORDER_STATUS_VALUES } from "@/validators/order.schema";
+import { phoneStringSchema } from "@/validators/phone";
 
 /**
  * Schema validate cho quản trị đơn hàng/thanh toán/khách hàng (T09 — UC21–UC23).
@@ -121,6 +123,25 @@ export const customerStatusUpdateSchema = z.object({
 });
 
 export type CustomerStatusUpdateInput = z.infer<typeof customerStatusUpdateSchema>;
+
+/**
+ * PATCH /api/admin/users/[id] — ADMIN sửa hồ sơ khách hàng (họ tên, email, SĐT).
+ * KHÔNG nhận `role`/`status`/`passwordHash`; trạng thái nằm ở endpoint riêng, vai trò không đổi.
+ */
+export const customerUpdateSchema = z.object({
+  fullName: z
+    .string({ error: "Vui lòng nhập họ và tên." })
+    .trim()
+    .min(1, "Vui lòng nhập họ và tên.")
+    .max(150, "Họ và tên không được vượt quá 150 ký tự."),
+  email: emailSchema,
+  phone: z
+    .union([z.literal(""), phoneStringSchema()])
+    .optional()
+    .transform((value) => (value ? value : undefined)),
+});
+
+export type CustomerUpdateInput = z.infer<typeof customerUpdateSchema>;
 
 export const userIdParamSchema = z.object({
   id: z.string().trim().min(1, "Thiếu mã khách hàng.").max(36, "Mã khách hàng không hợp lệ."),
